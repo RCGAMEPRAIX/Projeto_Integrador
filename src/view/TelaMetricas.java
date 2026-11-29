@@ -4,19 +4,49 @@
  */
 package view;
 
+import controller.*;
+import model.Periodo;
+
 /**
  *
- * @author nicka
+ * @author Igor de Carles
  */
 public class TelaMetricas extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaMetricas.class.getName());
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger
+            .getLogger(TelaMetricas.class.getName());
+    private MetricasController controller = new MetricasController();
 
     /**
      * Creates new form TelaMetricas
      */
     public TelaMetricas() {
         initComponents();
+    }
+
+    public MetricasController getController() {
+        return this.controller;
+    }
+
+    public void setController(MetricasController controller) {
+        this.controller = controller;
+    }
+
+    public void calcularMetricas() {
+        // calcula as métricas do período escolhido pelo MetricasController.gerarMetricas (RF11 e RF12)
+    }
+
+    public void atualizarTabela() {
+        // preenche a jTable_Metricas e a jTable_Periodos com o resultado do cálculo
+    }
+
+    public void mostrarMensagem(String mensagem) {
+        // mostra uma mensagem para o usuário pelo JOptionPane
+    }
+
+    private String formatar(double valor) {
+        // transforma um número em texto no formato brasileiro, com vírgula e duas casas decimais
+        return "";
     }
 
     /**
@@ -29,81 +59,59 @@ public class TelaMetricas extends javax.swing.JFrame {
     private void initComponents() {
 
         jPanel1 = new javax.swing.JPanel();
-        jLabel_Intervalo = new javax.swing.JLabel();
         jLabel_Titulo = new javax.swing.JLabel();
-        jTextField_DataInicio = new javax.swing.JTextField();
         jLabel_Periodo = new javax.swing.JLabel();
-        jLabel_DataFim = new javax.swing.JLabel();
         jComboBox_Periodo = new javax.swing.JComboBox<>();
-        jTextField_DataFim = new javax.swing.JTextField();
         jLabel_Data = new javax.swing.JLabel();
-        jLabel_MaisVendido = new javax.swing.JLabel();
         jTextField_Data = new javax.swing.JTextField();
-        jLabel_MaiorPeriodo = new javax.swing.JLabel();
         jButton_Calcular = new javax.swing.JButton();
-        jScrollPane_Periodos = new javax.swing.JScrollPane();
-        jTable_Periodos = new javax.swing.JTable();
-        jLabel_Dica = new javax.swing.JLabel();
+        jLabel_DataInfo = new javax.swing.JLabel();
         jLabel_Faturamento = new javax.swing.JLabel();
+        jLabel_MaisVendido = new javax.swing.JLabel();
+        jLabel_MaiorPeriodo = new javax.swing.JLabel();
         jScrollPane_Metricas = new javax.swing.JScrollPane();
         jTable_Metricas = new javax.swing.JTable();
+        jLabel_SecaoPeriodos = new javax.swing.JLabel();
+        jLabel_DataInicio = new javax.swing.JLabel();
+        jTextField_DataInicio = new javax.swing.JTextField();
+        jLabel_DataFim = new javax.swing.JLabel();
+        jTextField_DataFim = new javax.swing.JTextField();
+        jScrollPane_Periodos = new javax.swing.JScrollPane();
+        jTable_Periodos = new javax.swing.JTable();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-
-        jLabel_Intervalo.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
-        jLabel_Intervalo.setText("Mais vendido e maior período no intervalo (opcional) — de:");
 
         jLabel_Titulo.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
         jLabel_Titulo.setText("Métricas de Vendas");
 
         jLabel_Periodo.setText("Período:");
 
-        jLabel_DataFim.setText("até:");
-
-        jComboBox_Periodo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Semana", "Trimestre", "Ano" }));
+        jComboBox_Periodo.setModel(new javax.swing.DefaultComboBoxModel<>(Periodo.values()));
 
         jLabel_Data.setText("Data de referência:");
-
-        jLabel_MaisVendido.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel_MaisVendido.setText("Mais vendido: -");
-
-        jLabel_MaiorPeriodo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jLabel_MaiorPeriodo.setText("Período de maior venda: -");
 
         jButton_Calcular.setText("Calcular");
         jButton_Calcular.addActionListener(this::jButton_CalcularActionPerformed);
 
-        jTable_Periodos.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
+        jLabel_DataInfo.setForeground(new java.awt.Color(90, 90, 90));
+        jLabel_DataInfo.setText("Data no formato dd/mm/aaaa. Em branco = hoje.");
 
-            },
-            new String [] {
-                "Período", "Unidades vendidas", "Faturamento (R$)"
-            }
-        ) {
-            boolean[] canEdit = new boolean [] {
-                false, false, false
-            };
+        jLabel_Faturamento.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel_Faturamento.setForeground(new java.awt.Color(31, 78, 121));
+        jLabel_Faturamento.setText("Faturamento: R$ 0,00");
 
-            public boolean isCellEditable(int rowIndex, int columnIndex) {
-                return canEdit [columnIndex];
-            }
-        });
-        jTable_Periodos.getTableHeader().setReorderingAllowed(false);
-        jScrollPane_Periodos.setViewportView(jTable_Periodos);
+        jLabel_MaisVendido.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        jLabel_MaisVendido.setText("Produto mais vendido: —");
 
-        jLabel_Dica.setFont(new java.awt.Font("Segoe UI", 2, 12)); // NOI18N
-        jLabel_Dica.setText("Indicadores do período que contém a data (semana ISO: segunda a domingo). Total vendido em unidades; média, mediana e desvio usam os dias com venda.");
-
-        jLabel_Faturamento.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        jLabel_Faturamento.setText(" ");
+        jLabel_MaiorPeriodo.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        jLabel_MaiorPeriodo.setText("Período de maior venda: —");
 
         jTable_Metricas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "Indicador", "Valor"
+                "Métrica", "Valor"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -117,6 +125,33 @@ public class TelaMetricas extends javax.swing.JFrame {
         jTable_Metricas.getTableHeader().setReorderingAllowed(false);
         jScrollPane_Metricas.setViewportView(jTable_Metricas);
 
+        jLabel_SecaoPeriodos.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel_SecaoPeriodos.setForeground(new java.awt.Color(31, 78, 121));
+        jLabel_SecaoPeriodos.setText("Comparar períodos");
+
+        jLabel_DataInicio.setText("De:");
+
+        jLabel_DataFim.setText("Até:");
+
+        jTable_Periodos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Período", "Vendas", "Unidades", "Faturamento (R$)", "Variação"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jTable_Periodos.getTableHeader().setReorderingAllowed(false);
+        jScrollPane_Periodos.setViewportView(jTable_Periodos);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -124,64 +159,72 @@ public class TelaMetricas extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel_Titulo)
+                    .addComponent(jLabel_Titulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel_Periodo)
+                        .addComponent(jLabel_Periodo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jComboBox_Periodo, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jLabel_Data)
+                        .addComponent(jComboBox_Periodo, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField_Data, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(jButton_Calcular, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel_Dica)
-                    .addComponent(jLabel_Faturamento)
-                    .addComponent(jScrollPane_Metricas, javax.swing.GroupLayout.DEFAULT_SIZE, 950, Short.MAX_VALUE)
+                        .addComponent(jLabel_Data, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Data, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton_Calcular, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    )
+                    .addComponent(jLabel_DataInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel_Faturamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel_MaisVendido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel_MaiorPeriodo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane_Metricas, javax.swing.GroupLayout.DEFAULT_SIZE, 880, Short.MAX_VALUE)
+                    .addComponent(jLabel_SecaoPeriodos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel_Intervalo)
+                        .addComponent(jLabel_DataInicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jTextField_DataInicio, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel_DataFim)
+                        .addComponent(jLabel_DataFim, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jTextField_DataFim, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel_MaisVendido)
-                    .addComponent(jLabel_MaiorPeriodo)
-                    .addComponent(jScrollPane_Periodos))
-                .addContainerGap())
+                        .addComponent(jTextField_DataFim, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    )
+                    .addComponent(jScrollPane_Periodos, javax.swing.GroupLayout.DEFAULT_SIZE, 880, Short.MAX_VALUE)
+                )
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel_Titulo)
-                .addGap(18, 18, 18)
+                .addComponent(jLabel_Titulo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel_Periodo)
+                    .addComponent(jLabel_Periodo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jComboBox_Periodo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel_Data)
+                    .addComponent(jLabel_Data, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jTextField_Data, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jButton_Calcular))
+                    .addComponent(jButton_Calcular, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                )
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel_Dica)
-                .addGap(18, 18, 18)
-                .addComponent(jLabel_Faturamento)
+                .addComponent(jLabel_DataInfo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel_Faturamento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane_Metricas, javax.swing.GroupLayout.DEFAULT_SIZE, 133, Short.MAX_VALUE)
-                .addGap(18, 18, 18)
+                .addComponent(jLabel_MaisVendido, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabel_MaiorPeriodo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane_Metricas, javax.swing.GroupLayout.DEFAULT_SIZE, 180, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jLabel_SecaoPeriodos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel_Intervalo)
+                    .addComponent(jLabel_DataInicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jTextField_DataInicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel_DataFim)
-                    .addComponent(jTextField_DataFim, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel_DataFim, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jTextField_DataFim, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                )
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel_MaisVendido)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel_MaiorPeriodo)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane_Periodos, javax.swing.GroupLayout.DEFAULT_SIZE, 134, Short.MAX_VALUE)
-                .addContainerGap())
+                .addComponent(jScrollPane_Periodos, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -199,7 +242,7 @@ public class TelaMetricas extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton_CalcularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_CalcularActionPerformed
-        
+        calcularMetricas();
     }//GEN-LAST:event_jButton_CalcularActionPerformed
 
     /**
@@ -229,15 +272,16 @@ public class TelaMetricas extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton_Calcular;
-    private javax.swing.JComboBox<String> jComboBox_Periodo;
+    private javax.swing.JComboBox<Periodo> jComboBox_Periodo;
     private javax.swing.JLabel jLabel_Data;
     private javax.swing.JLabel jLabel_DataFim;
-    private javax.swing.JLabel jLabel_Dica;
+    private javax.swing.JLabel jLabel_DataInfo;
+    private javax.swing.JLabel jLabel_DataInicio;
     private javax.swing.JLabel jLabel_Faturamento;
-    private javax.swing.JLabel jLabel_Intervalo;
     private javax.swing.JLabel jLabel_MaiorPeriodo;
     private javax.swing.JLabel jLabel_MaisVendido;
     private javax.swing.JLabel jLabel_Periodo;
+    private javax.swing.JLabel jLabel_SecaoPeriodos;
     private javax.swing.JLabel jLabel_Titulo;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane_Metricas;

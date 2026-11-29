@@ -46,13 +46,13 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }
 
     public void atualizarReposicao(){
-        jLabel_Empresa.setVisible(true);
-        //Atualiza o jLabel_Empresa com a empresa logada
+        jLabel_Reposicao.setVisible(true);
+        //aviso de reposição (RF13): mostra quantos produtos da empresa estão sem estoque ou abaixo do mínimo
     }
 
     public void atualizarCabecalho(){
-        jLabel_Reposicao.setVisible(true);
-        //aviso de reposição (RF13)
+        jLabel_Empresa.setVisible(true);
+        //Atualiza o jLabel_Empresa com a empresa logada
     }
 
     public void sair(){

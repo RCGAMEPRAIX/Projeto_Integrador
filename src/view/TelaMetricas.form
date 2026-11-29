@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
-<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+<Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <Properties>
     <Property name="defaultCloseOperation" type="int" value="3"/>
   </Properties>
@@ -38,26 +38,29 @@
       <Layout>
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
-              <Group type="102" alignment="0" attributes="0">
+              <Group type="102" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Component id="jLabel_Titulo" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Group type="102" alignment="0" attributes="0">
                           <Component id="jLabel_Periodo" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jComboBox_Periodo" min="-2" pref="140" max="-2" attributes="0"/>
-                          <EmptySpace type="separate" max="-2" attributes="0"/>
+                          <Component id="jComboBox_Periodo" min="-2" pref="130" max="-2" attributes="0"/>
+                          <EmptySpace max="-2" attributes="0"/>
                           <Component id="jLabel_Data" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jTextField_Data" min="-2" pref="110" max="-2" attributes="0"/>
-                          <EmptySpace type="separate" max="-2" attributes="0"/>
+                          <Component id="jTextField_Data" min="-2" pref="100" max="-2" attributes="0"/>
+                          <EmptySpace max="-2" attributes="0"/>
                           <Component id="jButton_Calcular" min="-2" pref="110" max="-2" attributes="0"/>
                       </Group>
-                      <Component id="jLabel_Dica" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Component id="jLabel_DataInfo" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Component id="jLabel_Faturamento" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="jScrollPane_Metricas" alignment="0" pref="950" max="32767" attributes="0"/>
+                      <Component id="jLabel_MaisVendido" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Component id="jLabel_MaiorPeriodo" alignment="0" min="-2" max="-2" attributes="0"/>
+                      <Component id="jScrollPane_Metricas" alignment="0" pref="880" max="32767" attributes="0"/>
+                      <Component id="jLabel_SecaoPeriodos" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Group type="102" alignment="0" attributes="0">
-                          <Component id="jLabel_Intervalo" min="-2" max="-2" attributes="0"/>
+                          <Component id="jLabel_DataInicio" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="jTextField_DataInicio" min="-2" pref="100" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
@@ -65,11 +68,9 @@
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="jTextField_DataFim" min="-2" pref="100" max="-2" attributes="0"/>
                       </Group>
-                      <Component id="jLabel_MaisVendido" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="jLabel_MaiorPeriodo" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="jScrollPane_Periodos" alignment="0" max="32767" attributes="0"/>
+                      <Component id="jScrollPane_Periodos" alignment="0" pref="880" max="32767" attributes="0"/>
                   </Group>
-                  <EmptySpace max="-2" attributes="0"/>
+                  <EmptySpace max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -78,7 +79,7 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="jLabel_Titulo" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace type="separate" max="-2" attributes="0"/>
+                  <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="jLabel_Periodo" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="jComboBox_Periodo" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -87,38 +88,32 @@
                       <Component id="jButton_Calcular" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
-                  <Component id="jLabel_Dica" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace type="separate" max="-2" attributes="0"/>
+                  <Component id="jLabel_DataInfo" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="jLabel_Faturamento" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
-                  <Component id="jScrollPane_Metricas" pref="133" max="32767" attributes="0"/>
-                  <EmptySpace type="separate" max="-2" attributes="0"/>
+                  <Component id="jLabel_MaisVendido" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="jLabel_MaiorPeriodo" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                  <Component id="jScrollPane_Metricas" pref="180" max="32767" attributes="0"/>
+                  <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                  <Component id="jLabel_SecaoPeriodos" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="jLabel_Intervalo" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="jLabel_DataInicio" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="jTextField_DataInicio" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="jLabel_DataFim" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="jTextField_DataFim" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
-                  <Component id="jLabel_MaisVendido" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace max="-2" attributes="0"/>
-                  <Component id="jLabel_MaiorPeriodo" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace max="-2" attributes="0"/>
-                  <Component id="jScrollPane_Periodos" pref="134" max="32767" attributes="0"/>
-                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="jScrollPane_Periodos" pref="150" max="32767" attributes="0"/>
+                  <EmptySpace max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
       </Layout>
       <SubComponents>
-        <Component class="javax.swing.JLabel" name="jLabel_Intervalo">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="13" style="1"/>
-            </Property>
-            <Property name="text" type="java.lang.String" value="Mais vendido e maior per&#xed;odo no intervalo (opcional) &#x2014; de:"/>
-          </Properties>
-        </Component>
         <Component class="javax.swing.JLabel" name="jLabel_Titulo">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -127,56 +122,27 @@
             <Property name="text" type="java.lang.String" value="M&#xe9;tricas de Vendas"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JTextField" name="jTextField_DataInicio">
-        </Component>
         <Component class="javax.swing.JLabel" name="jLabel_Periodo">
           <Properties>
             <Property name="text" type="java.lang.String" value="Per&#xed;odo:"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="jLabel_DataFim">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="at&#xe9;:"/>
-          </Properties>
-        </Component>
         <Component class="javax.swing.JComboBox" name="jComboBox_Periodo">
           <Properties>
-            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-              <StringArray count="3">
-                <StringItem index="0" value="Semana"/>
-                <StringItem index="1" value="Trimestre"/>
-                <StringItem index="2" value="Ano"/>
-              </StringArray>
+            <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(Periodo.values())" type="code"/>
             </Property>
           </Properties>
           <AuxValues>
-            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
+            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;Periodo&gt;"/>
           </AuxValues>
-        </Component>
-        <Component class="javax.swing.JTextField" name="jTextField_DataFim">
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel_Data">
           <Properties>
             <Property name="text" type="java.lang.String" value="Data de refer&#xea;ncia:"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="jLabel_MaisVendido">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="14" style="0"/>
-            </Property>
-            <Property name="text" type="java.lang.String" value="Mais vendido: -"/>
-          </Properties>
-        </Component>
         <Component class="javax.swing.JTextField" name="jTextField_Data">
-        </Component>
-        <Component class="javax.swing.JLabel" name="jLabel_MaiorPeriodo">
-          <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="14" style="0"/>
-            </Property>
-            <Property name="text" type="java.lang.String" value="Per&#xed;odo de maior venda: -"/>
-          </Properties>
         </Component>
         <Component class="javax.swing.JButton" name="jButton_Calcular">
           <Properties>
@@ -186,43 +152,39 @@
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton_CalcularActionPerformed"/>
           </Events>
         </Component>
-        <Container class="javax.swing.JScrollPane" name="jScrollPane_Periodos">
-          <AuxValues>
-            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
-          </AuxValues>
-
-          <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
-          <SubComponents>
-            <Component class="javax.swing.JTable" name="jTable_Periodos">
-              <Properties>
-                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-                  <Table columnCount="3" rowCount="0">
-                    <Column editable="false" title="Per&#xed;odo" type="java.lang.Object"/>
-                    <Column editable="false" title="Unidades vendidas" type="java.lang.Object"/>
-                    <Column editable="false" title="Faturamento (R$)" type="java.lang.Object"/>
-                  </Table>
-                </Property>
-                <Property name="tableHeader" type="javax.swing.table.JTableHeader" editor="org.netbeans.modules.form.editors2.JTableHeaderEditor">
-                  <TableHeader reorderingAllowed="false" resizingAllowed="true"/>
-                </Property>
-              </Properties>
-            </Component>
-          </SubComponents>
-        </Container>
-        <Component class="javax.swing.JLabel" name="jLabel_Dica">
+        <Component class="javax.swing.JLabel" name="jLabel_DataInfo">
           <Properties>
-            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="12" style="2"/>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="5a" green="5a" red="5a" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Indicadores do per&#xed;odo que cont&#xe9;m a data (semana ISO: segunda a domingo). Total vendido em unidades; m&#xe9;dia, mediana e desvio usam os dias com venda."/>
+            <Property name="text" type="java.lang.String" value="Data no formato dd/mm/aaaa. Em branco = hoje."/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel_Faturamento">
           <Properties>
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-              <Font name="Segoe UI" size="18" style="1"/>
+              <Font name="Segoe UI" size="14" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value=" "/>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="79" green="4e" red="1f" type="rgb"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Faturamento: R$ 0,00"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="jLabel_MaisVendido">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="13" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Produto mais vendido: &#x2014;"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="jLabel_MaiorPeriodo">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="13" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Per&#xed;odo de maior venda: &#x2014;"/>
           </Properties>
         </Component>
         <Container class="javax.swing.JScrollPane" name="jScrollPane_Metricas">
@@ -236,8 +198,58 @@
               <Properties>
                 <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
                   <Table columnCount="2" rowCount="0">
-                    <Column editable="false" title="Indicador" type="java.lang.Object"/>
+                    <Column editable="false" title="M&#xe9;trica" type="java.lang.Object"/>
                     <Column editable="false" title="Valor" type="java.lang.Object"/>
+                  </Table>
+                </Property>
+                <Property name="tableHeader" type="javax.swing.table.JTableHeader" editor="org.netbeans.modules.form.editors2.JTableHeaderEditor">
+                  <TableHeader reorderingAllowed="false" resizingAllowed="true"/>
+                </Property>
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Component class="javax.swing.JLabel" name="jLabel_SecaoPeriodos">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="14" style="1"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="79" green="4e" red="1f" type="rgb"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Comparar per&#xed;odos"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="jLabel_DataInicio">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="De:"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JTextField" name="jTextField_DataInicio">
+        </Component>
+        <Component class="javax.swing.JLabel" name="jLabel_DataFim">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="At&#xe9;:"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JTextField" name="jTextField_DataFim">
+        </Component>
+        <Container class="javax.swing.JScrollPane" name="jScrollPane_Periodos">
+          <AuxValues>
+            <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
+          </AuxValues>
+
+          <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
+          <SubComponents>
+            <Component class="javax.swing.JTable" name="jTable_Periodos">
+              <Properties>
+                <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                  <Table columnCount="5" rowCount="0">
+                    <Column editable="false" title="Per&#xed;odo" type="java.lang.Object"/>
+                    <Column editable="false" title="Vendas" type="java.lang.Object"/>
+                    <Column editable="false" title="Unidades" type="java.lang.Object"/>
+                    <Column editable="false" title="Faturamento (R$)" type="java.lang.Object"/>
+                    <Column editable="false" title="Varia&#xe7;&#xe3;o" type="java.lang.Object"/>
                   </Table>
                 </Property>
                 <Property name="tableHeader" type="javax.swing.table.JTableHeader" editor="org.netbeans.modules.form.editors2.JTableHeaderEditor">
