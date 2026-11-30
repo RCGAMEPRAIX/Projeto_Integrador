@@ -6,7 +6,13 @@ package view;
 
 import controller.*;
 import dto.ProdutoDTO;
+import exception.DadoInvalidoException;
+import java.io.IOException;
+import java.util.List;
+import javax.swing.JOptionPane;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+import util.Sessao;
 
 /**
  *
@@ -23,6 +29,7 @@ public class TelaProdutos extends javax.swing.JFrame {
      */
     public TelaProdutos() {
         initComponents();
+        atualizarTabela();
     }
 
     public ProdutoController getController() {
@@ -34,15 +41,79 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     public void salvarProduto() {
-        // cadastra um produto novo com os dados do formulário (RF04)
+        if (!validarCampos()) {
+            return;
+        }
+        try {
+            ProdutoDTO dto = montarDTO();
+            if (!confirmarPrejuizo(dto)) {
+                return;
+            }
+            controller.cadastrar(dto);
+            mostrarMensagem("Produto cadastrado com sucesso.");
+            limparCampos();
+            atualizarTabela();
+        } catch (NumberFormatException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível gravar o arquivo de produtos.");
+        }
     }
 
     public void editarProduto() {
-        // grava as alterações do produto selecionado na tabela (RF05)
+        if (jTextField_Codigo.getText().trim().isEmpty()) {
+            mostrarMensagem("Busque um produto antes de editar.");
+            return;
+        }
+        if (!validarCampos()) {
+            return;
+        }
+        try {
+            ProdutoDTO dto = montarDTO();
+            if (!confirmarPrejuizo(dto)) {
+                return;
+            }
+            controller.editar(dto);
+            mostrarMensagem("Produto alterado com sucesso.");
+            limparCampos();
+            atualizarTabela();
+        } catch (NumberFormatException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível gravar o arquivo de produtos.");
+        }
     }
 
     public void excluirProduto() {
-        // pede confirmação e exclui o produto (ou inativa, se tiver movimentações) (RF06)
+        String codigo = jTextField_Codigo.getText().trim();
+        if (codigo.isEmpty()) {
+            mostrarMensagem("Busque um produto antes de excluir.");
+            return;
+        }
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Excluir o produto " + codigo + " - " + jTextField_Nome.getText() + "?",
+                "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            controller.excluir(codigo);
+            if (controller.buscar(codigo) != null) {
+                mostrarMensagem("O produto tem movimentações e foi inativado.");
+            } else {
+                mostrarMensagem("Produto excluído.");
+            }
+            limparCampos();
+            atualizarTabela();
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível gravar o arquivo de produtos.");
+        }
     }
 
     public void registrarEntrada() {
@@ -54,7 +125,31 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     public void buscarProduto() {
-        // filtra a tabela pelo código ou nome digitado no jTextField_Busca
+        String texto = jTextField_Busca.getText().trim();
+        if (texto.isEmpty()) {
+            atualizarTabela();
+            return;
+        }
+        try {
+            ProdutoDTO dto = controller.buscar(texto);
+            if (dto == null) {
+                mostrarMensagem("Produto não encontrado.");
+                return;
+            }
+            jTextField_Codigo.setText(dto.getCodigo());
+            jTextField_Nome.setText(dto.getNome());
+            jTextField_Descricao.setText(dto.getDescricao());
+            jTextField_Categoria.setText(dto.getCategoria());
+            jComboBox_UnidadeMedida.setSelectedItem(dto.getUnidadeMedida());
+            jTextField_PrecoCusto.setText(formatar(dto.getPrecoCusto()));
+            jTextField_Preco.setText(formatar(dto.getPreco()));
+            jTextField_PrecoAtacado.setText(dto.getPrecoAtacado() > 0 ? formatar(dto.getPrecoAtacado()) : "");
+            jTextField_QtdMinAtacado.setText(dto.getQtdMinAtacado() > 0 ? String.valueOf(dto.getQtdMinAtacado()) : "");
+            jTextField_EstoqueMinimo.setText(String.valueOf(dto.getEstoqueMinimo()));
+            jTextField_Codigo.setEditable(false);
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de produtos.");
+        }
     }
 
     public void destacarAbaixoDoMinimo() {
@@ -62,40 +157,110 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     public void atualizarTabela() {
-        // preenche a jTable_Produtos com os produtos da empresa logada
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Produtos.getModel();
+        modelo.setRowCount(0);
+        try {
+            List<ProdutoDTO> produtos = controller.listar();
+            int aRepor = 0;
+            for (ProdutoDTO p : produtos) {
+                if (!p.isAtivo() && !jCheckBox_Inativos.isSelected()) {
+                    continue;
+                }
+                modelo.addRow(new Object[]{
+                    p.getCodigo(),
+                    p.getNome(),
+                    p.getCategoria(),
+                    p.getUnidadeMedida(),
+                    formatar(p.getPreco()),
+                    p.getQuantidade(),
+                    p.getEstoqueMinimo(),
+                    p.getSituacaoEstoque()
+                });
+                if (p.isAtivo() && p.getQuantidade() <= p.getEstoqueMinimo()) {
+                    aRepor++;
+                }
+            }
+            jLabel_Resumo.setText(modelo.getRowCount() + " produtos · " + aRepor + " a repor");
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de produtos.");
+        }
     }
 
     public boolean validarCampos() {
-        // confere se os campos obrigatórios do produto estão preenchidos
-        return false;
+        if (jTextField_Codigo.getText().trim().isEmpty()
+                || jTextField_Nome.getText().trim().isEmpty()
+                || jTextField_Categoria.getText().trim().isEmpty()
+                || jTextField_PrecoCusto.getText().trim().isEmpty()
+                || jTextField_Preco.getText().trim().isEmpty()
+                || jTextField_EstoqueMinimo.getText().trim().isEmpty()) {
+            mostrarMensagem("Preencha código, nome, categoria, preço de custo, preço de venda e estoque mínimo.");
+            return false;
+        }
+        return true;
     }
 
     public void limparCampos() {
-        // apaga os campos do formulário e da entrada de estoque
+        jTextField_Codigo.setText("");
+        jTextField_Codigo.setEditable(true);
+        jTextField_Nome.setText("");
+        jTextField_Descricao.setText("");
+        jTextField_Categoria.setText("");
+        jComboBox_UnidadeMedida.setSelectedIndex(0);
+        jTextField_PrecoCusto.setText("");
+        jTextField_Preco.setText("");
+        jTextField_PrecoAtacado.setText("");
+        jTextField_QtdMinAtacado.setText("");
+        jTextField_EstoqueMinimo.setText("");
+        jTextField_QtdEntrada.setText("");
+        jTextField_PrecoEntrada.setText("");
+        jTextField_Busca.setText("");
+        jTextField_Codigo.requestFocus();
     }
 
     public void mostrarMensagem(String mensagem) {
-        // mostra uma mensagem para o usuário pelo JOptionPane
+        JOptionPane.showMessageDialog(this, mensagem);
     }
 
     private boolean confirmarPrejuizo(ProdutoDTO dto) {
-        // se o preço de venda for menor que o de custo, pede confirmação ao usuário
-        return false;
+        if (dto.getPreco() >= dto.getPrecoCusto()) {
+            return true;
+        }
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "O preço de venda é menor que o preço de custo. Deseja salvar mesmo assim?",
+                "Confirmar preço", JOptionPane.YES_NO_OPTION);
+        return resposta == JOptionPane.YES_OPTION;
     }
 
     private double lerNumero(JTextField campo, String nomeCampo) {
-        // converte o texto do campo em número, aceitando vírgula ou ponto
-        return 0;
+        String texto = campo.getText().trim();
+        if (texto.isEmpty()) {
+            return 0;
+        }
+        try {
+            return Double.parseDouble(texto.replace(",", "."));
+        } catch (NumberFormatException e) {
+            throw new NumberFormatException(nomeCampo + " precisa ser um número (ex.: 24,90).");
+        }
     }
 
     private String formatar(double valor) {
-        // transforma um número em texto no formato brasileiro, com vírgula e duas casas decimais
-        return "";
+        return String.format("%.2f", valor).replace(".", ",");
     }
 
     private ProdutoDTO montarDTO() {
-        // monta um ProdutoDTO com os campos do formulário
-        return null;
+        ProdutoDTO dto = new ProdutoDTO();
+        dto.setCodigo(jTextField_Codigo.getText().trim());
+        dto.setNome(jTextField_Nome.getText().trim());
+        dto.setDescricao(jTextField_Descricao.getText().trim());
+        dto.setCategoria(jTextField_Categoria.getText().trim());
+        dto.setCnpjEmpresa(Sessao.getCnpjEmpresa());
+        dto.setUnidadeMedida((String) jComboBox_UnidadeMedida.getSelectedItem());
+        dto.setPrecoCusto(lerNumero(jTextField_PrecoCusto, "Preço de custo"));
+        dto.setPreco(lerNumero(jTextField_Preco, "Preço de venda"));
+        dto.setPrecoAtacado(lerNumero(jTextField_PrecoAtacado, "Preço de atacado"));
+        dto.setQtdMinAtacado(lerNumero(jTextField_QtdMinAtacado, "Quantidade mínima de atacado"));
+        dto.setEstoqueMinimo(lerNumero(jTextField_EstoqueMinimo, "Estoque mínimo"));
+        return dto;
     }
 
     /**
