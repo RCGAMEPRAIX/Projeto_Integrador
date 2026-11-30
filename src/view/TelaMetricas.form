@@ -41,24 +41,7 @@
               <Group type="102" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="jLabel_Titulo" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Group type="102" alignment="0" attributes="0">
-                          <Component id="jLabel_Periodo" min="-2" max="-2" attributes="0"/>
-                          <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jComboBox_Periodo" min="-2" pref="130" max="-2" attributes="0"/>
-                          <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jLabel_Data" min="-2" max="-2" attributes="0"/>
-                          <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jTextField_Data" min="-2" pref="100" max="-2" attributes="0"/>
-                          <EmptySpace max="-2" attributes="0"/>
-                          <Component id="jButton_Calcular" min="-2" pref="110" max="-2" attributes="0"/>
-                      </Group>
-                      <Component id="jLabel_DataInfo" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="jLabel_Faturamento" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="jLabel_MaisVendido" alignment="0" min="-2" max="-2" attributes="0"/>
-                      <Component id="jLabel_MaiorPeriodo" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Component id="jScrollPane_Metricas" alignment="0" pref="880" max="32767" attributes="0"/>
-                      <Component id="jLabel_SecaoPeriodos" alignment="0" min="-2" max="-2" attributes="0"/>
                       <Group type="102" alignment="0" attributes="0">
                           <Component id="jLabel_DataInicio" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
@@ -67,8 +50,32 @@
                           <Component id="jLabel_DataFim" min="-2" max="-2" attributes="0"/>
                           <EmptySpace max="-2" attributes="0"/>
                           <Component id="jTextField_DataFim" min="-2" pref="100" max="-2" attributes="0"/>
+                          <EmptySpace max="32767" attributes="0"/>
+                          <Component id="jButton_Voltar" min="-2" max="-2" attributes="0"/>
                       </Group>
                       <Component id="jScrollPane_Periodos" alignment="0" pref="880" max="32767" attributes="0"/>
+                      <Group type="102" attributes="0">
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Component id="jLabel_Titulo" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Group type="102" alignment="0" attributes="0">
+                                  <Component id="jLabel_Periodo" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="jComboBox_Periodo" min="-2" pref="130" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="jLabel_Data" min="-2" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="jTextField_Data" min="-2" pref="100" max="-2" attributes="0"/>
+                                  <EmptySpace max="-2" attributes="0"/>
+                                  <Component id="jButton_Calcular" min="-2" pref="110" max="-2" attributes="0"/>
+                              </Group>
+                              <Component id="jLabel_DataInfo" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Component id="jLabel_Faturamento" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Component id="jLabel_MaisVendido" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Component id="jLabel_MaiorPeriodo" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Component id="jLabel_SecaoPeriodos" alignment="0" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                          <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      </Group>
                   </Group>
                   <EmptySpace max="32767" attributes="0"/>
               </Group>
@@ -96,7 +103,7 @@
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="jLabel_MaiorPeriodo" min="-2" max="-2" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
-                  <Component id="jScrollPane_Metricas" pref="180" max="32767" attributes="0"/>
+                  <Component id="jScrollPane_Metricas" pref="179" max="32767" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="jLabel_SecaoPeriodos" min="-2" max="-2" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
@@ -105,6 +112,7 @@
                       <Component id="jTextField_DataInicio" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="jLabel_DataFim" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="jTextField_DataFim" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="jButton_Voltar" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
                   <Component id="jScrollPane_Periodos" pref="150" max="32767" attributes="0"/>
@@ -259,6 +267,23 @@
             </Component>
           </SubComponents>
         </Container>
+        <Component class="javax.swing.JButton" name="jButton_Voltar">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="0" green="0" red="ff" type="rgb"/>
+            </Property>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="12" style="1"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Voltar"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton_VoltarActionPerformed"/>
+          </Events>
+        </Component>
       </SubComponents>
     </Container>
   </SubComponents>
