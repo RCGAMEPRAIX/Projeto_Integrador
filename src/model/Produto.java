@@ -19,7 +19,7 @@ public abstract class Produto {
 
     public Produto(String codigo, String nome, String descricao, String categoria, Empresa empresa,
             double precoCusto, double preco, double precoAtacado, double qtdMinAtacado,
-            double estoqueMinimo, boolean ativo) throws DadoInvalidoException{
+            double estoqueMinimo) throws DadoInvalidoException {
         setCodigo(codigo);
         setNome(nome);
         setDescricao(descricao);
@@ -29,6 +29,9 @@ public abstract class Produto {
         setPreco(preco);
         setPrecoAtacado(precoAtacado);
         setQtdMinAtacado(qtdMinAtacado);
+        if ((precoAtacado > 0) != (qtdMinAtacado > 0)) {
+            throw new DadoInvalidoException("Preencha o preço de atacado e a quantidade mínima juntos, ou deixe os dois vazios.");
+        }
         setEstoqueMinimo(estoqueMinimo);
     }
 
@@ -38,14 +41,17 @@ public abstract class Produto {
 
     public abstract String getUnidadeMedida();
 
-    public void entrada(double qtd) throws DadoInvalidoException{
+    public void entrada(double qtd) throws DadoInvalidoException {
         if (qtd <= 0) {
-            throw new DadoInvalidoException("A entrada não pode ser menor do que um.");
+            throw new DadoInvalidoException("A quantidade de entrada deve ser maior que zero.");
         }
         setQuantidade(getQuantidade() + qtd);
     }
 
-    public void saida(double qtd) throws EstoqueInsuficienteException {
+    public void saida(double qtd) throws EstoqueInsuficienteException, DadoInvalidoException {
+        if (qtd <= 0) {
+            throw new DadoInvalidoException("A quantidade vendida deve ser maior que zero.");
+        }
         if (qtd > getQuantidade()) {
             throw new EstoqueInsuficienteException("Estoque insuficiente para " + getNome() + ".", getQuantidade());
         }
@@ -53,10 +59,10 @@ public abstract class Produto {
     }
 
     public double precoPara(double qtd) {
-        if (qtd >= qtdMinAtacado && qtdMinAtacado > 0) {
-            return qtd * precoAtacado;
+        if (precoAtacado > 0 && qtd >= qtdMinAtacado) {
+            return precoAtacado;
         }
-        return qtd * preco;
+        return preco;
     }
 
     public boolean isAbaixoDoMinimo() {
@@ -67,16 +73,20 @@ public abstract class Produto {
     }
 
     public String getSituacaoEstoque() {
-        if (getQuantidade() == 0){
+        if (getQuantidade() == 0) {
             return "Sem estoque";
-        } else if (isAbaixoDoMinimo()){
+        } else if (isAbaixoDoMinimo()) {
             return "Estoque baixo";
         }
         return "OK";
     }
 
     public String getQuantidadeFormatada() {
-        return getQuantidade() + " " + getUnidadeMedida();
+        double q = getQuantidade();
+        if (q == Math.floor(q)) {
+            return (long) q + " " + getUnidadeMedida();
+        }
+        return String.valueOf(q).replace(".", ",") + " " + getUnidadeMedida();
     }
 
     public String getCodigo() {
@@ -87,7 +97,7 @@ public abstract class Produto {
         if (codigo == null || codigo.trim().isEmpty() || codigo.contains(";")) {
             throw new DadoInvalidoException("Código não pode estar vazio ou conter ';'.");
         }
-        this.codigo = codigo;
+        this.codigo = codigo.trim();
     }
 
     public String getNome() {
@@ -98,18 +108,21 @@ public abstract class Produto {
         if (nome == null || nome.trim().isEmpty() || nome.contains(";")) {
             throw new DadoInvalidoException("Nome não pode estar vazio ou conter ';'");
         }
-        this.nome = nome;
+        this.nome = nome.trim();
     }
 
     public String getDescricao() {
         return descricao;
     }
 
-    public void setDescricao(String descricao) throws DadoInvalidoException{
-        if (descricao.contains(";")){
+    public void setDescricao(String descricao) throws DadoInvalidoException {
+        if (descricao == null) {
+            descricao = "";
+        }
+        if (descricao.contains(";")) {
             throw new DadoInvalidoException("Descrição não pode conter ';'.");
         }
-        this.descricao = descricao;
+        this.descricao = descricao.trim();
     }
 
     public String getCategoria() {
@@ -120,7 +133,7 @@ public abstract class Produto {
         if (categoria == null || categoria.trim().isEmpty() || categoria.contains(";")) {
             throw new DadoInvalidoException("Categoria não pode estar vazio ou conter ';'");
         }
-        this.categoria = categoria;
+        this.categoria = categoria.trim();
     }
 
     public Empresa getEmpresa() {
@@ -128,7 +141,7 @@ public abstract class Produto {
     }
 
     public void setEmpresa(Empresa empresa) throws DadoInvalidoException {
-        if (nome == null) {
+        if (empresa == null) {
             throw new DadoInvalidoException("Produto precisa estar ligado a uma empresa.");
         }
         this.empresa = empresa;
@@ -162,7 +175,7 @@ public abstract class Produto {
 
     public void setPrecoAtacado(double precoAtacado) throws DadoInvalidoException {
         if (precoAtacado < 0 || precoAtacado >= preco) {
-            throw new DadoInvalidoException("Preço de atacado inválido.");
+            throw new DadoInvalidoException("Preço de atacado deve ser menor que o preço de venda.");
         }
         this.precoAtacado = precoAtacado;
     }
@@ -172,8 +185,8 @@ public abstract class Produto {
     }
 
     public void setQtdMinAtacado(double qtdMinAtacado) throws DadoInvalidoException {
-        if (qtdMinAtacado < 0 || qtdMinAtacado == 1) {
-            throw new DadoInvalidoException("Quantidade mínima de atacado não pode ser menor que zero ou igual a um.");
+        if (qtdMinAtacado < 0 || (qtdMinAtacado > 0 && qtdMinAtacado <= 1)) {
+            throw new DadoInvalidoException("Quantidade mínima de atacado deve ser maior que 1.");
         }
         this.qtdMinAtacado = qtdMinAtacado;
     }
@@ -183,8 +196,8 @@ public abstract class Produto {
     }
 
     public void setEstoqueMinimo(double estoqueMinimo) throws DadoInvalidoException {
-        if (estoqueMinimo <= 0) {
-            throw new DadoInvalidoException("Estoque mínimo não pode ser menor do que zero.");
+        if (estoqueMinimo < 0) {
+            throw new DadoInvalidoException("Estoque mínimo não pode ser negativo.");
         }
         this.estoqueMinimo = estoqueMinimo;
     }
