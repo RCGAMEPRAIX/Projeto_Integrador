@@ -93,6 +93,7 @@ public class ProdutoController {
                 lista.add(paraDTO(p));
             }
         }
+        lista.sort((a, b) -> a.getCodigo().compareToIgnoreCase(b.getCodigo()));
         return lista;
     }
 

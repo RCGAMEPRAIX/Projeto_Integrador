@@ -63,6 +63,10 @@ public class ProdutoDAO implements Repositorio<Produto> {
         File arquivo = new File(caminhoArquivo);
 
         if (!arquivo.exists()) {
+            if (arquivo.getParentFile() != null) {
+                arquivo.getParentFile().mkdirs();
+            }
+            arquivo.createNewFile();
             return produtos;
         }
 
