@@ -5,6 +5,16 @@
 package view;
 
 import controller.*;
+import dto.ProdutoDTO;
+import exception.DadoInvalidoException;
+import java.io.IOException;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
+import java.text.ParseException;
+import java.util.Locale;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -45,6 +55,18 @@ public class TelaVenda extends javax.swing.JFrame {
 
     public void atualizarTotal(){
         //recalcula o valor total da venda e atualiza no jLabel_Total
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+        NumberFormat leitor = NumberFormat.getNumberInstance(Locale.forLanguageTag("pt-BR"));
+        double total = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            try {
+                // coluna 7 = "Subtotal (R$)"
+                total += leitor.parse(modelo.getValueAt(i, 7).toString()).doubleValue();
+            } catch (ParseException e) {
+                mostrarMensagem("Não foi possível ler o subtotal da linha " + (i + 1) + ".");
+            }
+        }
+        jLabel_Total.setText("Total: R$ " + formatar(total));
     }
 
     public void confirmarVenda(){
@@ -64,15 +86,60 @@ public class TelaVenda extends javax.swing.JFrame {
 
     public void mostrarMensagem(String mensagem){
         //mostra uma mensagem para o usuario pelo JOptionPane
+        JOptionPane.showMessageDialog(this, mensagem);
     }
 
     private void colocarItem(String codigo, double quantidade, int linha){
         //escreve um item na tabela da venda: ou cria uma linha nova, ou reescreve uma linha que já existe
+        //linha = -1 cria uma linha nova; linha >= 0 reescreve essa linha (usado ao alterar a quantidade)
+        //RF14: o preço é recalculado a cada chamada, então o item entra ou sai do atacado conforme a quantidade
+        ProdutoController produtoController = new ProdutoController();
+        try {
+            ProdutoDTO produto = produtoController.buscar(codigo);
+            if (produto == null) {
+                mostrarMensagem("Produto não encontrado.");
+                return;
+            }
+            double precoAplicado = produtoController.calcularPreco(codigo, quantidade); // RN07, via Produto.precoPara
+            double precoVarejo = produto.getPreco();
+            boolean atacado = precoAplicado < precoVarejo;
+            double economia = (precoVarejo - precoAplicado) * quantidade;
+            double subtotal = precoAplicado * quantidade;
+
+            String qtdTexto = quantidade == Math.floor(quantidade)
+                    ? String.valueOf((long) quantidade)
+                    : String.valueOf(quantidade).replace(".", ",");
+
+            Object[] dados = {
+                produto.getCodigo(),
+                produto.getNome(),
+                produto.getUnidadeMedida(),
+                qtdTexto,
+                formatar(precoAplicado),
+                atacado ? "Atacado" : "Varejo",
+                atacado ? formatar(economia) : "-",
+                formatar(subtotal)
+            };
+
+            DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+            if (linha < 0) {
+                modelo.addRow(dados);
+            } else {
+                for (int coluna = 0; coluna < dados.length; coluna++) {
+                    modelo.setValueAt(dados[coluna], linha, coluna);
+                }
+            }
+            atualizarTotal();
+        } catch (DadoInvalidoException | IOException e) {
+            mostrarMensagem(e.getMessage());
+        }
     }
 
     private String formatar(double valor){
         //Ele transforma um número no texto que aparece na tela, no formato brasileiro, com vírgula e duas casas decimais
-        return "";
+        DecimalFormat formato = new DecimalFormat("#,##0.00",
+                DecimalFormatSymbols.getInstance(Locale.forLanguageTag("pt-BR")));
+        return formato.format(valor);
     }
     /**
      * This method is called from within the constructor to initialize the form.
