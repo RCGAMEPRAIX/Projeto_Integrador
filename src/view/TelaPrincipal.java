@@ -4,6 +4,10 @@
  */
 package view;
 
+import controller.ProdutoController;
+import java.awt.Color;
+import java.io.IOException;
+
 /**
  *
  * @author nicka
@@ -19,6 +23,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         initComponents();
         jLabel_Empresa.setVisible(false);
         jLabel_Reposicao.setVisible(false);
+        atualizarReposicao();
     }
 
     public void abrirTelaProdutos(){
@@ -48,6 +53,22 @@ public class TelaPrincipal extends javax.swing.JFrame {
     public void atualizarReposicao(){
         jLabel_Reposicao.setVisible(true);
         //aviso de reposição (RF13): mostra quantos produtos da empresa estão sem estoque ou abaixo do mínimo
+        ProdutoController produtoController = new ProdutoController();
+        try {
+            int aRepor = produtoController.listarAbaixoDoMinimo().size(); // só ativos e só da empresa logada
+            if (aRepor == 0) {
+                jLabel_Reposicao.setText("Estoque em dia");
+                jLabel_Reposicao.setForeground(new Color(204, 255, 204));
+            } else if (aRepor == 1) {
+                jLabel_Reposicao.setText("1 produto a repor");
+                jLabel_Reposicao.setForeground(new Color(204, 102, 0));
+            } else {
+                jLabel_Reposicao.setText(aRepor + " produtos a repor");
+                jLabel_Reposicao.setForeground(new Color(204, 102, 0));
+            }
+        } catch (IOException e) {
+            jLabel_Reposicao.setText("Estoque indisponível");
+        }
     }
 
     public void atualizarCabecalho(){

@@ -7,10 +7,14 @@ package view;
 import controller.*;
 import dto.ProdutoDTO;
 import exception.DadoInvalidoException;
+import java.awt.Color;
+import java.awt.Component;
 import java.io.IOException;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import util.Sessao;
 
@@ -29,6 +33,31 @@ public class TelaProdutos extends javax.swing.JFrame {
      */
     public TelaProdutos() {
         initComponents();
+
+        // RF13: pinta a linha conforme a situação do estoque (coluna 7)
+        // vermelho = "Sem estoque", amarelo = "Estoque baixo"; o texto da situação continua aparecendo
+        jTable_Produtos.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabela, Object valor,
+                    boolean selecionado, boolean foco, int linha, int coluna) {
+                Component celula = super.getTableCellRendererComponent(tabela, valor, selecionado, foco, linha, coluna);
+                if (!selecionado) {
+                    String situacao = String.valueOf(tabela.getValueAt(linha, 7));
+                    if (situacao.equals("Sem estoque")) {
+                        celula.setBackground(new Color(255, 199, 199));
+                        celula.setForeground(Color.BLACK);
+                    } else if (situacao.equals("Estoque baixo")) {
+                        celula.setBackground(new Color(255, 235, 156));
+                        celula.setForeground(Color.BLACK);
+                    } else {
+                        celula.setBackground(tabela.getBackground());
+                        celula.setForeground(tabela.getForeground());
+                    }
+                }
+                return celula;
+            }
+        });
+
         atualizarTabela();
     }
 
@@ -160,9 +189,39 @@ public class TelaProdutos extends javax.swing.JFrame {
 
     public void destacarAbaixoDoMinimo() {
         // mostra só os produtos sem estoque ou abaixo do mínimo (RF13)
+        if (!jCheckBox_Repor.isSelected()) {
+            atualizarTabela();
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Produtos.getModel();
+        modelo.setRowCount(0);
+        try {
+            // listarAbaixoDoMinimo já ignora os produtos inativos (RN05)
+            List<ProdutoDTO> aRepor = controller.listarAbaixoDoMinimo();
+            for (ProdutoDTO p : aRepor) {
+                modelo.addRow(new Object[]{
+                    p.getCodigo(),
+                    p.getNome(),
+                    p.getCategoria(),
+                    p.getUnidadeMedida(),
+                    formatar(p.getPreco()),
+                    p.getQuantidade(),
+                    p.getEstoqueMinimo(),
+                    p.getSituacaoEstoque()
+                });
+            }
+            jLabel_Resumo.setText(aRepor.size() + " produtos a repor");
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de produtos.");
+        }
     }
 
     public void atualizarTabela() {
+        // com o filtro "Só produtos a repor" marcado, a tabela continua filtrada depois de salvar, editar ou dar entrada
+        if (jCheckBox_Repor.isSelected()) {
+            destacarAbaixoDoMinimo();
+            return;
+        }
         DefaultTableModel modelo = (DefaultTableModel) jTable_Produtos.getModel();
         modelo.setRowCount(0);
         try {
@@ -180,7 +239,7 @@ public class TelaProdutos extends javax.swing.JFrame {
                     formatar(p.getPreco()),
                     p.getQuantidade(),
                     p.getEstoqueMinimo(),
-                    p.getSituacaoEstoque()
+                    p.isAtivo() ? p.getSituacaoEstoque() : "Inativo" // RN05: inativo fica fora do destaque
                 });
                 if (p.isAtivo() && p.getQuantidade() <= p.getEstoqueMinimo()) {
                     aRepor++;
