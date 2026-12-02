@@ -67,7 +67,6 @@ public class ProdutoDAO implements Repositorio<Produto> {
         }
 
         EmpresaDAO empresaDAO = new EmpresaDAO();
-        empresaDAO.setCaminhoArquivo(new File(arquivo.getParentFile(), "empresas.csv").getPath());
         Map<String, Empresa> empresas = new HashMap<>();
         for (Empresa e : empresaDAO.listar()) {
             empresas.put(e.getCnpj(), e);

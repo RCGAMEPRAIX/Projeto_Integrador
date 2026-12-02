@@ -14,7 +14,7 @@ public class TelaAdmin extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger
             .getLogger(TelaAdmin.class.getName());
-    private EmpresaController controller = new EmpresaController();
+    private ControllerEmpresa controller = new ControllerEmpresa();
 
     /**
      * Creates new form TelaAdmin
@@ -23,11 +23,11 @@ public class TelaAdmin extends javax.swing.JFrame {
         initComponents();
     }
 
-    public EmpresaController getController() {
+    public ControllerEmpresa getController() {
         return this.controller;
     }
 
-    public void setController(EmpresaController controller) {
+    public void setController(ControllerEmpresa controller) {
         this.controller = controller;
     }
 
