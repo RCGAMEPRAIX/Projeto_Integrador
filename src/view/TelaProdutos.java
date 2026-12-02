@@ -231,7 +231,7 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     private boolean confirmarPrejuizo(ProdutoDTO dto) {
-        if (dto.getPreco() >= dto.getPrecoCusto()) {
+        if (dto.getPreco() <= 0 || dto.getPreco() >= dto.getPrecoCusto()) {
             return true;
         }
         int resposta = JOptionPane.showConfirmDialog(this,
