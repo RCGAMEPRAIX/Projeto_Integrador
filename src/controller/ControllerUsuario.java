@@ -77,6 +77,13 @@ public class ControllerUsuario {
                 usuarioDTO.getSenha().isBlank()) {
             throw new DadoInvalidoException("Senha inválida.");
         }
+
+        // RN09: senha com no mínimo 3 caracteres
+        if (usuarioDTO.getSenha().length() < 3) {
+            throw new DadoInvalidoException(
+                    "A senha deve ter pelo menos 3 caracteres.");
+        }
+
         if (usuarioDTO.getLogin().contains(";")) {
             throw new DadoInvalidoException(
                     "O login não pode conter ponto e vírgula.");
@@ -120,6 +127,12 @@ public class ControllerUsuario {
 
         if (novaSenha == null || novaSenha.isBlank()) {
             throw new DadoInvalidoException("Informe a nova senha.");
+        }
+
+        // RN09: senha com no mínimo 3 caracteres
+        if (novaSenha.length() < 3) {
+            throw new DadoInvalidoException(
+                    "A senha deve ter pelo menos 3 caracteres.");
         }
 
         if (novaSenha.contains(";")) {
