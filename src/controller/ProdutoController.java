@@ -59,6 +59,9 @@ public class ProdutoController {
         if (antigo == null || (cnpjLogado != null && !antigo.getEmpresa().getCnpj().equals(cnpjLogado))) {
             throw new DadoInvalidoException("Produto não encontrado.");
         }
+        if (!antigo.getUnidadeMedida().equals(dto.getUnidadeMedida())) {
+            throw new DadoInvalidoException("A unidade de medida não pode ser alterada.");
+        }
         Produto novo = paraModel(dto);
         novo.setQuantidade(antigo.getQuantidade());
         novo.setAtivo(antigo.isAtivo());

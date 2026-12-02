@@ -153,6 +153,8 @@ public class TelaProdutos extends javax.swing.JFrame {
             jTextField_QtdMinAtacado.setText(dto.getQtdMinAtacado() > 0 ? String.valueOf(dto.getQtdMinAtacado()) : "");
             jTextField_EstoqueMinimo.setText(String.valueOf(dto.getEstoqueMinimo()));
             jTextField_Codigo.setEditable(false);
+            jComboBox_UnidadeMedida.setEnabled(false);
+
         } catch (IOException e) {
             mostrarMensagem("Não foi possível ler o arquivo de produtos.");
         }
@@ -208,6 +210,7 @@ public class TelaProdutos extends javax.swing.JFrame {
     public void limparCampos() {
         jTextField_Codigo.setText("");
         jTextField_Codigo.setEditable(true);
+        jComboBox_UnidadeMedida.setEnabled(true);
         jTextField_Nome.setText("");
         jTextField_Descricao.setText("");
         jTextField_Categoria.setText("");
