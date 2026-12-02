@@ -1,0 +1,5 @@
+cliente_teste01;teste123;CLIENTE;1
+novaera_cliente;Nova123;CLIENTE;2
+admin;admin123;ADMIN;
+alvorada01;321;CLIENTE;3
+pizza;123;CLIENTE;4
