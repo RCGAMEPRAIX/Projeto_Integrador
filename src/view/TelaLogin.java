@@ -6,6 +6,7 @@ package view;
 
 import controller.*;
 import dto.UsuarioDTO;
+import util.Sessao;
 
 /**
  *
@@ -23,6 +24,10 @@ public class TelaLogin extends javax.swing.JFrame {
         public TelaLogin() {
                 initComponents();
                 jLabel_Erro.setVisible(false);
+
+                getRootPane().setDefaultButton(jButton_Entrar);
+                jTextField_Usuario.addActionListener(e -> entrar());
+                jPasswordField_Senha.addActionListener(e -> entrar());
         }
 
         public ControllerUsuario getController() {
@@ -72,6 +77,8 @@ public class TelaLogin extends javax.swing.JFrame {
         }
 
         private void abrirMenu(UsuarioDTO usuario) {
+                Sessao.iniciar(usuario);
+
                 if (usuario.getPerfil() == model.Perfil.ADMIN) {
 
                         TelaAdmin tela = new TelaAdmin();
@@ -79,11 +86,11 @@ public class TelaLogin extends javax.swing.JFrame {
 
                 } else if (usuario.getPerfil() == model.Perfil.CLIENTE) {
 
-                        // Vamos conectar a tela do CLIENTE posteriormente.
-                        mostrarMensagem("Login realizado! Tela do cliente pendente.");
-                        return;
+                        TelaPrincipal tela = new TelaPrincipal();
+                        tela.setVisible(true);
 
                 } else {
+                        Sessao.encerrar();
                         mostrarMensagem("Perfil de usuário inválido.");
                         return;
                 }
