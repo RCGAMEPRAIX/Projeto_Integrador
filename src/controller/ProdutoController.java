@@ -55,7 +55,8 @@ public class ProdutoController {
 
     public void editar(ProdutoDTO dto) throws DadoInvalidoException, IOException {
         Produto antigo = produtoDAO.buscar(dto.getCodigo());
-        if (antigo == null) {
+        String cnpjLogado = Sessao.getCnpjEmpresa();
+        if (antigo == null || (cnpjLogado != null && !antigo.getEmpresa().getCnpj().equals(cnpjLogado))) {
             throw new DadoInvalidoException("Produto não encontrado.");
         }
         Produto novo = paraModel(dto);
@@ -66,7 +67,8 @@ public class ProdutoController {
 
     public void excluir(String codigo) throws DadoInvalidoException, IOException {
         Produto produto = produtoDAO.buscar(codigo);
-        if (produto == null) {
+        String cnpjLogado = Sessao.getCnpjEmpresa();
+        if (produto == null || (cnpjLogado != null && !produto.getEmpresa().getCnpj().equals(cnpjLogado))) {
             throw new DadoInvalidoException("Produto não encontrado.");
         }
         if (movController.temMovimentacao(produto)) {
@@ -79,7 +81,8 @@ public class ProdutoController {
 
     public ProdutoDTO buscar(String codigo) throws IOException {
         Produto produto = produtoDAO.buscar(codigo);
-        if (produto == null) {
+        String cnpjLogado = Sessao.getCnpjEmpresa();
+        if (produto == null || (cnpjLogado != null && !produto.getEmpresa().getCnpj().equals(cnpjLogado))) {
             return null;
         }
         return paraDTO(produto);
