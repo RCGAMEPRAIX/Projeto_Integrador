@@ -146,6 +146,32 @@ public class TelaVenda extends javax.swing.JFrame {
             modelo.setRowCount(0);
             atualizarTotal();
             limparCampos();
+
+            // RF13: depois da venda, avisa quais produtos vendidos ficaram sem estoque ou abaixo do mínimo
+            ProdutoController produtoController = new ProdutoController();
+            String aviso = "";
+            try {
+                for (ItemMovimentacaoDTO item : itens) {
+                    ProdutoDTO p = produtoController.buscar(item.getCodigoProduto());
+                    if (p != null && p.isAtivo() && p.getQuantidade() <= p.getEstoqueMinimo()) {
+                        String qtdAtual = String.valueOf(p.getQuantidade()).replace(".", ",");
+                        if (p.getQuantidade() == Math.floor(p.getQuantidade())) {
+                            qtdAtual = String.valueOf((long) p.getQuantidade());
+                        }
+                        String minimo = String.valueOf(p.getEstoqueMinimo()).replace(".", ",");
+                        if (p.getEstoqueMinimo() == Math.floor(p.getEstoqueMinimo())) {
+                            minimo = String.valueOf((long) p.getEstoqueMinimo());
+                        }
+                        aviso += "\n- " + p.getNome() + ": " + qtdAtual + " " + p.getUnidadeMedida()
+                                + " (mínimo: " + minimo + ") - " + p.getSituacaoEstoque();
+                    }
+                }
+            } catch (IOException e) {
+                aviso = "\nNão foi possível conferir o estoque dos produtos vendidos.";
+            }
+            if (!aviso.isEmpty()) {
+                mostrarMensagem("Atenção: produtos para repor" + aviso);
+            }
         } catch (EstoqueInsuficienteException e) {
             double saldo = e.getSaldoDisponivel();
             String saldoTexto = String.valueOf(saldo).replace(".", ",");
