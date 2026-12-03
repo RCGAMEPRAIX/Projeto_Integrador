@@ -126,6 +126,16 @@ public class TelaEmpresas extends javax.swing.JFrame {
             return;
         }
 
+        int resposta = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Deseja salvar as alterações desta empresa?",
+                "Confirmar edição",
+                javax.swing.JOptionPane.YES_NO_OPTION);
+
+        if (resposta != javax.swing.JOptionPane.YES_OPTION) {
+            return;
+        }
+
         try {
             controller.editar(
                     jTextField_Cnpj.getText().trim(),

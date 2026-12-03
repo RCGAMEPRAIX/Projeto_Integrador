@@ -36,6 +36,9 @@ public class TelaProdutos extends javax.swing.JFrame {
     public TelaProdutos() {
         initComponents();
 
+        String nomeEmpresa = Sessao.getNomeEmpresa();
+        jLabel_Empresa.setText(nomeEmpresa != null ? nomeEmpresa : "Empresa não identificada");
+
         // RF13: pinta a linha conforme a situação do estoque (coluna 7)
         // vermelho = "Sem estoque", amarelo = "Estoque baixo"; o texto da situação continua aparecendo
         jTable_Produtos.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
