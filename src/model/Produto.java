@@ -78,7 +78,7 @@ public abstract class Produto {
         } else if (isAbaixoDoMinimo()) {
             return "Estoque baixo";
         }
-        return "OK";
+        return "Normal";
     }
 
     public String getQuantidadeFormatada() {
