@@ -6,6 +6,8 @@ package view;
 
 import controller.*;
 import dto.EmpresaDTO;
+import java.util.ArrayList;
+import java.util.List;
 import model.Usuario;
 
 /**
@@ -53,29 +55,65 @@ public class TelaEmpresas extends javax.swing.JFrame {
         }
 
         try {
-            EmpresaDTO encontrada = null;
+
+            List<EmpresaDTO> encontradas = new ArrayList<>();
 
             for (EmpresaDTO empresa : controller.listar()) {
 
                 boolean mesmoCnpj = empresa.getCnpj().equalsIgnoreCase(busca);
 
-                boolean mesmaRazaoSocial = empresa.getRazaoSocial()
-                        .toLowerCase()
+                boolean mesmaRazaoSocial = empresa.getRazaoSocial().toLowerCase()
                         .contains(busca.toLowerCase());
 
                 if (mesmoCnpj || mesmaRazaoSocial) {
-                    encontrada = empresa;
-                    break;
+                    encontradas.add(empresa);
                 }
             }
 
-            if (encontrada == null) {
+            if (encontradas.isEmpty()) {
                 mostrarMensagem("Empresa não encontrada.");
-                limparCampos();
                 return;
             }
 
-            carregarEmpresa(encontrada);
+            // Se encontrou apenas uma empresa, carrega diretamente.
+            if (encontradas.size() == 1) {
+                carregarEmpresa(encontradas.get(0));
+                return;
+            }
+
+            // Cria as opções para a caixa de seleção.
+            String[] opcoes = new String[encontradas.size()];
+
+            for (int i = 0; i < encontradas.size(); i++) {
+                EmpresaDTO empresa = encontradas.get(i);
+
+                opcoes[i] = empresa.getRazaoSocial()
+                        + " — CNPJ: " + empresa.getCnpj();
+            }
+
+            // Exibe a caixa de escolha.
+            String escolhida = (String) javax.swing.JOptionPane.showInputDialog(
+                    this,
+                    "Encontramos mais de uma empresa. Selecione uma:",
+                    "Selecionar empresa",
+                    javax.swing.JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    opcoes,
+                    opcoes[0]);
+
+            // Se o usuário cancelar, não faz nada.
+            if (escolhida == null) {
+                return;
+            }
+
+            // Localiza e carrega a empresa escolhida.
+            for (int i = 0; i < opcoes.length; i++) {
+
+                if (opcoes[i].equals(escolhida)) {
+                    carregarEmpresa(encontradas.get(i));
+                    break;
+                }
+            }
 
         } catch (java.io.IOException erro) {
             mostrarMensagem("Erro ao buscar empresa: " + erro.getMessage());
@@ -85,6 +123,16 @@ public class TelaEmpresas extends javax.swing.JFrame {
 
     public void editarEmpresa() {
         if (!validarCampos()) {
+            return;
+        }
+
+        int resposta = javax.swing.JOptionPane.showConfirmDialog(
+                this,
+                "Deseja salvar as alterações desta empresa?",
+                "Confirmar edição",
+                javax.swing.JOptionPane.YES_NO_OPTION);
+
+        if (resposta != javax.swing.JOptionPane.YES_OPTION) {
             return;
         }
 

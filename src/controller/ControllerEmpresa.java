@@ -74,6 +74,8 @@ public class ControllerEmpresa {
                     "Já existe uma empresa cadastrada com esse CNPJ.");
         }
 
+        empresaDTO.setCnpj(empresaDTO.getCnpj().toUpperCase().replaceAll("[./\\-\\s]", ""));
+
         Empresa empresa = empresaDTO.toEntity();
         empresaDAO.salvar(empresa);
     }

@@ -8,19 +8,13 @@ public class ItemMovimentacao {
     private double quantidade;
     private double precoUnitario;
 
-    public ItemMovimentacao(Produto produto, double quantidade, double precoUnitario) throws DadoInvalidoException {
-        setProduto(produto);
-        setQuantidade(quantidade);
-        setPrecoUnitario(precoUnitario);
-    }
-
     public Produto getProduto() {
         return produto;
     }
 
     public void setProduto(Produto produto) throws DadoInvalidoException {
         if (produto == null) {
-            throw new DadoInvalidoException("O item precisa ter um produto.");
+            throw new DadoInvalidoException("Produto não informado.");
         }
         this.produto = produto;
     }
@@ -42,20 +36,20 @@ public class ItemMovimentacao {
 
     public void setPrecoUnitario(double precoUnitario) throws DadoInvalidoException {
         if (precoUnitario <= 0) {
-            throw new DadoInvalidoException("Preço unitário tem que ser maior que zero.");
+            throw new DadoInvalidoException("O preço unitário deve ser maior que zero.");
         }
         this.precoUnitario = precoUnitario;
     }
 
     public double getSubtotal() {
-        return quantidade * precoUnitario;
+        return getQuantidade() * getPrecoUnitario();
     }
 
     @Override
     public String toString() {
-        return "\nProduto: " + produto.getNome()
+        return "\n===MOVIMENTAÇÃO ITEM==="
+                + "\nProduto: " + produto.getNome()
                 + "\nQuantidade: " + quantidade
-                + "\nPreco unitario: " + precoUnitario
-                + "\nSubtotal: " + getSubtotal();
+                + "\nPreco unitário: " + precoUnitario;
     }
 }

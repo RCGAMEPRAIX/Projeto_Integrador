@@ -28,6 +28,7 @@ public class TelaCadastroEmpresa extends javax.swing.JFrame {
      */
     public TelaCadastroEmpresa() {
         initComponents();
+        getRootPane().setDefaultButton(jButton_Cadastrar);
     }
 
     public void voltar(){

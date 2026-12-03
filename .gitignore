@@ -1,4 +1,5 @@
 /build/
 /dist/
 /nbproject/private/
-/src/data/
+/src/data/*
+!/src/data/.gitkeep

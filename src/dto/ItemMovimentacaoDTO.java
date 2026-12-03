@@ -1,7 +1,6 @@
 package dto;
 
 public class ItemMovimentacaoDTO {
-
     private String codigoProduto;
     private String nomeProduto;
     private String unidadeMedida;
@@ -56,4 +55,6 @@ public class ItemMovimentacaoDTO {
     public void setSubtotal(double subtotal) {
         this.subtotal = subtotal;
     }
+    
+    
 }

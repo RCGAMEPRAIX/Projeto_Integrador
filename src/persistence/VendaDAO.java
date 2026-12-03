@@ -158,8 +158,11 @@ public class VendaDAO implements Repositorio<Venda> {
                 if (produto == null) {
                     throw new IOException("Produto da venda não encontrado em " + caminhoArquivo + ": " + item[0]);
                 }
-                venda.adicionarItem(new ItemMovimentacao(produto,
-                        Double.parseDouble(item[1]), Double.parseDouble(item[2])));
+                ItemMovimentacao itemVenda = new ItemMovimentacao();
+                itemVenda.setProduto(produto);
+                itemVenda.setQuantidade(Double.parseDouble(item[1]));
+                itemVenda.setPrecoUnitario(Double.parseDouble(item[2]));
+                venda.adicionarItem(itemVenda);
             }
             return venda;
 

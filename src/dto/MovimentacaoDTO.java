@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MovimentacaoDTO {
-
     private int id;
     private LocalDate data;
     private String cnpjEmpresa;
@@ -51,4 +50,6 @@ public class MovimentacaoDTO {
     public void setTotal(double total) {
         this.total = total;
     }
+    
+    
 }

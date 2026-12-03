@@ -43,7 +43,10 @@ public abstract class Movimentacao {
         return data;
     }
 
-    public void setData(LocalDate data) {
+    public void setData(LocalDate data) throws DadoInvalidoException {
+        if (data == null) {
+            throw new DadoInvalidoException("Data não informada");
+        }
         this.data = data;
     }
 
@@ -51,7 +54,10 @@ public abstract class Movimentacao {
         return empresa;
     }
 
-    public void setEmpresa(Empresa empresa) {
+    public void setEmpresa(Empresa empresa) throws DadoInvalidoException {
+        if (empresa == null) {
+            throw new DadoInvalidoException("Movimentação precisa estar ligada a uma empresa.");
+        }
         this.empresa = empresa;
     }
 
@@ -59,19 +65,24 @@ public abstract class Movimentacao {
         return itens;
     }
 
-    public void setItens(List<ItemMovimentacao> itens) {
+    public void setItens(List<ItemMovimentacao> itens) throws DadoInvalidoException {
+        if (itens == null) {
+            throw new DadoInvalidoException("Lista de itens não informada.");
+        }
         this.itens = itens;
     }
 
     @Override
     public String toString() {
-        String texto = "\nId: " + id
+        String texto = "\n===MOVIMENTAÇÃO==="
+                + "\nId: " + id
                 + "\nData: " + data
-                + "\nEmpresa=" + empresa
-                + "\nItens:";
+                + "\nEmpresa: " + (empresa != null ? empresa.getCnpj() : "não informada")
+                + "\nItens: " + itens.size();
         for (ItemMovimentacao item : itens) {
-            texto += item;
+            texto += item.toString();
         }
+        texto += "\nTotal: " + calcularTotal();
         return texto;
     }
 }

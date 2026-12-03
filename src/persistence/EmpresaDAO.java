@@ -2,6 +2,7 @@ package persistence;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -28,6 +29,16 @@ public class EmpresaDAO implements Repositorio<Empresa> {
     public List<Empresa> listar() throws IOException {
 
         List<Empresa> empresas = new ArrayList<>();
+
+        File arquivo = new File(caminhoArquivo);
+
+        if (!arquivo.exists()) {
+            if (arquivo.getParentFile() != null) {
+                arquivo.getParentFile().mkdirs();
+            }
+            arquivo.createNewFile();
+            return empresas;
+        }
 
         try (BufferedReader leitor = new BufferedReader(new FileReader(caminhoArquivo))) {
             String linha;
@@ -82,7 +93,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
         List<Empresa> empresas = listar();
 
         for (Empresa empresa : empresas) {
-            if (empresa.getCnpj().equals(chave)) {
+            if (empresa.getCnpj().toUpperCase().replaceAll("[./\\-\\s]", "").equals(chave.toUpperCase().replaceAll("[./\\-\\s]", ""))) {
                 return empresa;
             }
         }
@@ -130,7 +141,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
 
             Empresa empresa = empresas.get(i);
 
-            if (empresa.getCnpj().equals(cnpj)) {
+            if (empresa.getCnpj().toUpperCase().replaceAll("[./\\-\\s]", "").equals(cnpj.toUpperCase().replaceAll("[./\\-\\s]", ""))) {
 
                 Empresa empresaAlterada = new Empresa(
                         empresa.getId(),
@@ -164,7 +175,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
         List<Empresa> empresas = listar();
 
         boolean encontrou = empresas.removeIf(
-                empresa -> empresa.getCnpj().equals(chave));
+                empresa -> empresa.getCnpj().toUpperCase().replaceAll("[./\\-\\s]", "").equals(chave.toUpperCase().replaceAll("[./\\-\\s]", "")));
 
         if (!encontrou) {
             System.out.println("Empresa não encontrada");

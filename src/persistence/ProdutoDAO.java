@@ -20,7 +20,7 @@ import model.Unidade;
 
 public class ProdutoDAO implements Repositorio<Produto> {
 
-    private String caminhoArquivo = ".\\src\\data\\produtos.csv";
+    private String caminhoArquivo = "src/data/produtos.csv";
 
     public String getCaminhoArquivo() {
         return caminhoArquivo;
@@ -63,6 +63,10 @@ public class ProdutoDAO implements Repositorio<Produto> {
         File arquivo = new File(caminhoArquivo);
 
         if (!arquivo.exists()) {
+            if (arquivo.getParentFile() != null) {
+                arquivo.getParentFile().mkdirs();
+            }
+            arquivo.createNewFile();
             return produtos;
         }
 
