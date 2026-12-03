@@ -94,8 +94,9 @@ public abstract class Produto {
     }
 
     public void setCodigo(String codigo) throws DadoInvalidoException {
-        if (codigo == null || codigo.trim().isEmpty() || codigo.contains(";")) {
-            throw new DadoInvalidoException("Código não pode estar vazio ou conter ';'.");
+        if (codigo == null || codigo.trim().isEmpty()
+                || codigo.contains(";") || codigo.contains(",") || codigo.contains("|")) {
+            throw new DadoInvalidoException("Código não pode estar vazio ou conter ';', ',' e '|'.");
         }
         this.codigo = codigo.trim();
     }

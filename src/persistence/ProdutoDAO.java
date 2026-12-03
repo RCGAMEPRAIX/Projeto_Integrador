@@ -20,7 +20,7 @@ import model.Unidade;
 
 public class ProdutoDAO implements Repositorio<Produto> {
 
-    private String caminhoArquivo = ".\\src\\data\\produtos.csv";
+    private String caminhoArquivo = "src/data/produtos.csv";
 
     public String getCaminhoArquivo() {
         return caminhoArquivo;
