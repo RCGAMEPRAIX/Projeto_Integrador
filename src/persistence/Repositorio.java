@@ -12,4 +12,6 @@ public interface Repositorio<T> {
     T buscar(String chave) throws IOException;
 
     void excluir(String chave) throws IOException;
+
 }
+
