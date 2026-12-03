@@ -1,6 +1,7 @@
 package model;
 
 import exception.DadoInvalidoException;
+import exception.EstoqueInsuficienteException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,7 @@ public abstract class Movimentacao {
     private Empresa empresa;
     private List<ItemMovimentacao> itens = new ArrayList<>();
 
-    public abstract void aplicarNoEstoque() throws DadoInvalidoException;
+    public abstract void aplicarNoEstoque() throws EstoqueInsuficienteException, DadoInvalidoException;
 
     public void adicionarItem(ItemMovimentacao item) {
         itens.add(item);

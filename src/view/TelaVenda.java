@@ -5,6 +5,19 @@
 package view;
 
 import controller.*;
+import dto.EmpresaDTO;
+import dto.ItemMovimentacaoDTO;
+import dto.MovimentacaoDTO;
+import dto.ProdutoDTO;
+import exception.DadoInvalidoException;
+import exception.EstoqueInsuficienteException;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+import util.Sessao;
 
 /**
  *
@@ -21,6 +34,23 @@ public class TelaVenda extends javax.swing.JFrame {
      */
     public TelaVenda() {
         initComponents();
+        jLabel_Empresa.setText("Empresa: " + Sessao.getCnpjEmpresa());
+        ProdutoController produtoController = new ProdutoController();
+        ControllerEmpresa empresaController = new ControllerEmpresa();
+        jComboBox_Produto.removeAllItems();
+        try {
+            EmpresaDTO empresa = empresaController.buscar(Sessao.getCnpjEmpresa());
+            if (empresa != null) {
+                jLabel_Empresa.setText("Empresa: " + empresa.getRazaoSocial());
+            }
+            for (ProdutoDTO p : produtoController.listar()) {
+                if (p.isAtivo()) {
+                    jComboBox_Produto.addItem(p.getCodigo() + " - " + p.getNome());
+                }
+            }
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler os arquivos de empresas e produtos.");
+        }
     }
 
     public MovimentacaoController getController() {
@@ -32,48 +62,237 @@ public class TelaVenda extends javax.swing.JFrame {
     }
 
     public void adicionarItem() {
+        if (!validarCampos()) {
+            return;
+        }
+        String codigo = jComboBox_Produto.getSelectedItem().toString().split(" - ")[0];
+        double quantidade = Double.parseDouble(jTextField_Quantidade.getText().trim().replace(",", "."));
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+        int linha = -1;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (modelo.getValueAt(i, 0).toString().equals(codigo)) {
+                linha = i;
+                quantidade += Double.parseDouble(modelo.getValueAt(i, 3).toString().replace(",", "."));
+            }
+        }
+        colocarItem(codigo, quantidade, linha);
         // adicionar itens no jTable_Itens
     }
 
     public void alterarQuantidade() {
+        int linha = jTable_Itens.getSelectedRow();
+        if (linha < 0) {
+            mostrarMensagem("Selecione um item da tabela para alterar a quantidade.");
+            return;
+        }
+        if (!validarCampos()) {
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+        String codigo = modelo.getValueAt(linha, 0).toString();
+        double quantidade = Double.parseDouble(jTextField_Quantidade.getText().trim().replace(",", "."));
+        colocarItem(codigo, quantidade, linha);
         // altera quantidade de itens que vão adicionar no jTable_Itens
     }
 
     public void removerItem() {
+        int linha = jTable_Itens.getSelectedRow();
+        if (linha < 0) {
+            mostrarMensagem("Selecione um item da tabela para remover.");
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+        modelo.removeRow(linha);
+        atualizarTotal();
         // remove algum item no jTable_Itens
     }
 
-    public void atualizarTotal(){
+    public void atualizarTotal() {
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+        double total = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            total += Double.parseDouble(modelo.getValueAt(i, 7).toString().replace(",", "."));
+        }
+        jLabel_Total.setText("Total: R$ " + formatar(total));
         //recalcula o valor total da venda e atualiza no jLabel_Total
     }
 
-    public void confirmarVenda(){
+    public void confirmarVenda() {
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+        if (modelo.getRowCount() == 0) {
+            mostrarMensagem("A venda precisa ter pelo menos um produto.");
+            return;
+        }
+        List<ItemMovimentacaoDTO> itens = new ArrayList<>();
+        String resumo = "";
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            ItemMovimentacaoDTO item = new ItemMovimentacaoDTO();
+            item.setCodigoProduto(modelo.getValueAt(i, 0).toString());
+            item.setQuantidade(Double.parseDouble(modelo.getValueAt(i, 3).toString().replace(",", ".")));
+            itens.add(item);
+            resumo += modelo.getValueAt(i, 1) + " - " + modelo.getValueAt(i, 3) + " "
+                    + modelo.getValueAt(i, 2) + " x R$ " + modelo.getValueAt(i, 4)
+                    + " = R$ " + modelo.getValueAt(i, 7) + "\n";
+        }
+        resumo += "\n" + jLabel_Total.getText();
+
+        MovimentacaoDTO dto = new MovimentacaoDTO();
+        dto.setData(LocalDate.now());
+        dto.setCnpjEmpresa(Sessao.getCnpjEmpresa());
+        dto.setItens(itens);
+        try {
+            controller.registrarVenda(dto);
+            mostrarMensagem("Venda registrada com sucesso.\n\n" + resumo);
+            modelo.setRowCount(0);
+            atualizarTotal();
+            limparCampos();
+
+            // RF13: depois da venda, avisa quais produtos vendidos ficaram sem estoque ou abaixo do mínimo
+            ProdutoController produtoController = new ProdutoController();
+            String aviso = "";
+            try {
+                for (ItemMovimentacaoDTO item : itens) {
+                    ProdutoDTO p = produtoController.buscar(item.getCodigoProduto());
+                    if (p != null && p.isAtivo() && p.getQuantidade() <= p.getEstoqueMinimo()) {
+                        String qtdAtual = String.valueOf(p.getQuantidade()).replace(".", ",");
+                        if (p.getQuantidade() == Math.floor(p.getQuantidade())) {
+                            qtdAtual = String.valueOf((long) p.getQuantidade());
+                        }
+                        String minimo = String.valueOf(p.getEstoqueMinimo()).replace(".", ",");
+                        if (p.getEstoqueMinimo() == Math.floor(p.getEstoqueMinimo())) {
+                            minimo = String.valueOf((long) p.getEstoqueMinimo());
+                        }
+                        aviso += "\n- " + p.getNome() + ": " + qtdAtual + " " + p.getUnidadeMedida()
+                                + " (mínimo: " + minimo + ") - " + p.getSituacaoEstoque();
+                    }
+                }
+            } catch (IOException e) {
+                aviso = "\nNão foi possível conferir o estoque dos produtos vendidos.";
+            }
+            if (!aviso.isEmpty()) {
+                mostrarMensagem("Atenção: produtos para repor" + aviso);
+            }
+        } catch (EstoqueInsuficienteException e) {
+            double saldo = e.getSaldoDisponivel();
+            String saldoTexto = String.valueOf(saldo).replace(".", ",");
+            if (saldo == Math.floor(saldo)) {
+                saldoTexto = String.valueOf((long) saldo);
+            }
+            mostrarMensagem(e.getMessage() + " Saldo disponível: " + saldoTexto);
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível gravar a venda. Nada foi registrado.");
+        }
         //encerra e confirma a venda
     }
 
-    public void cancelarVenda(){
+    public void cancelarVenda() {
         TelaPrincipal telaPrincipal = new TelaPrincipal();
         telaPrincipal.setVisible(true);
         this.dispose();
         //cancela venda e retorna para a tela principal
     }
 
-    public void limparCampos(){
+    public boolean validarCampos() {
+        if (jComboBox_Produto.getSelectedIndex() < 0
+                || jTextField_Quantidade.getText().trim().isEmpty()) {
+            mostrarMensagem("Selecione o produto e informe a quantidade.");
+            return false;
+        }
+        try {
+            double quantidade = Double.parseDouble(jTextField_Quantidade.getText().trim().replace(",", "."));
+            if (quantidade <= 0) {
+                mostrarMensagem("A quantidade deve ser maior que zero.");
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            mostrarMensagem("Quantidade precisa ser um número (ex.: 2,5).");
+            return false;
+        }
+        return true;
+    }
+
+    public void limparCampos() {
+        if (jComboBox_Produto.getItemCount() > 0) {
+            jComboBox_Produto.setSelectedIndex(0);
+        }
+        jTextField_Quantidade.setText("");
+        jTextField_Quantidade.requestFocus();
         //apaga as informacoes dos campos jComboBox_Produto e jTextField_Quantidade para o proximo item
     }
 
-    public void mostrarMensagem(String mensagem){
+    public void mostrarMensagem(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem);
         //mostra uma mensagem para o usuario pelo JOptionPane
     }
 
-    private void colocarItem(String codigo, double quantidade, int linha){
+    private void colocarItem(String codigo, double quantidade, int linha) {
+        ProdutoController produtoController = new ProdutoController();
+        try {
+            ProdutoDTO produto = produtoController.buscar(codigo);
+            if (produto == null) {
+                mostrarMensagem("Produto não encontrado.");
+                return;
+            }
+            if (produto.getUnidadeMedida().equals("UN") && quantidade != Math.floor(quantidade)) {
+                mostrarMensagem("Produto vendido por unidade só aceita número inteiro.");
+                return;
+            }
+            if (quantidade > produto.getQuantidade()) {
+                double saldo = produto.getQuantidade();
+                String saldoTexto = String.valueOf(saldo).replace(".", ",");
+                if (saldo == Math.floor(saldo)) {
+                    saldoTexto = String.valueOf((long) saldo);
+                }
+                mostrarMensagem("Estoque insuficiente para " + produto.getNome() + ". Saldo disponível: " + saldoTexto);
+                return;
+            }
+            double precoAplicado = produtoController.calcularPreco(codigo, quantidade);
+            double precoVarejo = produto.getPreco();
+            boolean atacado = precoAplicado < precoVarejo;
+            double economia = (precoVarejo - precoAplicado) * quantidade;
+            double subtotal = precoAplicado * quantidade;
+
+            String qtdTexto = quantidade == Math.floor(quantidade)
+                    ? String.valueOf((long) quantidade)
+                    : String.valueOf(quantidade).replace(".", ",");
+
+            Object[] dados = {
+                produto.getCodigo(),
+                produto.getNome(),
+                produto.getUnidadeMedida(),
+                qtdTexto,
+                formatar(precoAplicado),
+                atacado ? "Atacado" : "Varejo",
+                atacado ? formatar(economia) : "-",
+                formatar(subtotal)
+            };
+
+            DefaultTableModel modelo = (DefaultTableModel) jTable_Itens.getModel();
+            if (linha < 0) {
+                modelo.addRow(dados);
+            } else {
+                for (int coluna = 0; coluna < dados.length; coluna++) {
+                    modelo.setValueAt(dados[coluna], linha, coluna);
+                }
+            }
+            atualizarTotal();
+            limparCampos();
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de produtos.");
+        }
         //escreve um item na tabela da venda: ou cria uma linha nova, ou reescreve uma linha que já existe
     }
 
-    private String formatar(double valor){
+    private String formatar(double valor) {
+        return String.format("%.2f", valor).replace(".", ",");
         //Ele transforma um número no texto que aparece na tela, no formato brasileiro, com vírgula e duas casas decimais
-        return "";
+
     }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -261,6 +480,17 @@ public class TelaVenda extends javax.swing.JFrame {
          * For details see
          * http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
          */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        // </editor-fold>
         try {
             for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
