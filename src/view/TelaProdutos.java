@@ -6,6 +6,8 @@ package view;
 
 import controller.*;
 import dto.ProdutoDTO;
+import dto.ItemMovimentacaoDTO;
+import dto.MovimentacaoDTO;
 import exception.DadoInvalidoException;
 import java.io.IOException;
 import java.util.List;
@@ -123,7 +125,52 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     public void registrarEntrada() {
-        // registra a entrada de estoque (compra) do produto selecionado (RF07)
+        String codigo = jTextField_Codigo.getText().trim();
+        if (codigo.isEmpty() || jTextField_Codigo.isEditable()) {
+            mostrarMensagem("Selecione um produto na lista antes de registrar a entrada.");
+            return;
+        }
+        if (jTextField_QtdEntrada.getText().trim().isEmpty()
+                || jTextField_PrecoEntrada.getText().trim().isEmpty()) {
+            mostrarMensagem("Informe a quantidade e o preço unitário.");
+            return;
+        }
+        try {
+            double quantidade = lerNumero(jTextField_QtdEntrada, "Quantidade");
+            double preco = lerNumero(jTextField_PrecoEntrada, "Preço unitário");
+
+            int resposta = JOptionPane.showConfirmDialog(this,
+                    "Registrar entrada de " + jTextField_QtdEntrada.getText().trim() + " "
+                    + jComboBox_UnidadeMedida.getSelectedItem() + " de " + jTextField_Nome.getText()
+                    + " a R$ " + formatar(preco) + " cada (total R$ " + formatar(quantidade * preco) + ")?",
+                    "Confirmar entrada", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            ItemMovimentacaoDTO item = new ItemMovimentacaoDTO();
+            item.setCodigoProduto(codigo);
+            item.setQuantidade(quantidade);
+            item.setPrecoUnitario(preco);
+
+            MovimentacaoDTO dto = new MovimentacaoDTO();
+            dto.setCnpjEmpresa(Sessao.getCnpjEmpresa());
+            dto.getItens().add(item);
+
+            controller.getMovController().registrarCompra(dto);
+
+            String nome = jTextField_Nome.getText();
+            mostrarMensagem("Entrada registrada. Novo saldo de " + nome + ": "
+                    + controller.consultarEstoque(codigo));
+            limparCampos();
+            atualizarTabela();
+        } catch (NumberFormatException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível gravar a entrada.");
+        }
     }
 
     public void consultarEstoque() {
@@ -154,6 +201,7 @@ public class TelaProdutos extends javax.swing.JFrame {
             jTextField_EstoqueMinimo.setText(String.valueOf(dto.getEstoqueMinimo()));
             jTextField_Codigo.setEditable(false);
             jComboBox_UnidadeMedida.setEnabled(false);
+            jTextField_PrecoEntrada.setText(formatar(dto.getPrecoCusto()));
 
         } catch (IOException e) {
             mostrarMensagem("Não foi possível ler o arquivo de produtos.");
