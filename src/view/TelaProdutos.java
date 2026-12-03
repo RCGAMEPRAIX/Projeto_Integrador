@@ -206,7 +206,7 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     public void consultarEstoque() {
-        // recarrega a tabela com a quantidade atual de cada produto, com ou sem os inativos (RF09)
+        atualizarTabela();
     }
 
     public void buscarProduto() {
@@ -298,7 +298,11 @@ public class TelaProdutos extends javax.swing.JFrame {
                     aRepor++;
                 }
             }
-            jLabel_Resumo.setText(modelo.getRowCount() + " produtos · " + aRepor + " a repor");
+            if (produtos.isEmpty()) {
+                jLabel_Resumo.setText("Nenhum produto cadastrado");
+            } else {
+                jLabel_Resumo.setText(modelo.getRowCount() + " produtos · " + aRepor + " a repor");
+            }
         } catch (IOException e) {
             mostrarMensagem("Não foi possível ler o arquivo de produtos.");
         }
