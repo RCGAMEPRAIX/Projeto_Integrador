@@ -33,7 +33,15 @@ public class VendaDAO implements Repositorio<Venda> {
     @Override
     public void salvar(Venda objeto) throws IOException {
         List<Venda> vendas = listar();
-
+        if (objeto.getId() == 0) {
+            int maiorId = 0;
+            for (Venda v : vendas) {
+                if (v.getId() > maiorId) {
+                    maiorId = v.getId();
+                }
+            }
+            objeto.setId(maiorId + 1);
+        }
         boolean substituiu = false;
         for (int i = 0; i < vendas.size(); i++) {
             if (vendas.get(i).getId() == objeto.getId()) {
