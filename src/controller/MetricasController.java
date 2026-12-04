@@ -125,7 +125,7 @@ public class MetricasController {
         return totais;
     }
 
-    private String rotuloPeriodo(Periodo periodo, LocalDate data) {
+    public String rotuloPeriodo(Periodo periodo, LocalDate data) {
         if (periodo == Periodo.SEMANA) {
             int semana = data.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
             int ano = data.get(IsoFields.WEEK_BASED_YEAR);

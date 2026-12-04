@@ -6,6 +6,11 @@ package view;
 
 import controller.*;
 import model.Periodo;
+import java.io.IOException;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 /**
  *
@@ -39,11 +44,101 @@ public class TelaMetricas extends javax.swing.JFrame {
     }
 
     public void calcularMetricas() {
-        // calcula as métricas do período escolhido pelo MetricasController.gerarMetricas (RF11 e RF12)
+        Periodo periodo = (Periodo) jComboBox_Periodo.getSelectedItem();
+        LocalDate data = LocalDate.now();
+        String textoData = jTextField_Data.getText().trim();
+        if (!textoData.isEmpty()) {
+            try {
+                data = LocalDate.parse(textoData, DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            } catch (DateTimeParseException e) {
+                mostrarMensagem("Data inválida. Use o formato dd/mm/aaaa.");
+                return;
+            }
+        }
+        try {
+            double faturamento = controller.calcularFaturamento(periodo, data);
+            double variacao = controller.calcularVariacao(periodo, data);
+            String textoVariacao;
+            if (Double.isNaN(variacao)) {
+                textoVariacao = "Sem base de comparação";
+            } else {
+                textoVariacao = String.format("%+.1f%%", variacao).replace(".", ",");
+            }
+            javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTable_Metricas.getModel();
+            modelo.setRowCount(0);
+            modelo.addRow(new Object[]{"Total vendido (unidades)", formatar(controller.calcularTotalVendido(periodo, data))});
+            modelo.addRow(new Object[]{"Faturamento (R$)", formatar(faturamento)});
+            modelo.addRow(new Object[]{"Número de vendas", controller.calcularNumeroVendas(periodo, data)});
+            modelo.addRow(new Object[]{"Ticket médio (R$)", formatar(controller.calcularTicketMedio(periodo, data))});
+            modelo.addRow(new Object[]{"Média diária (unidades)", formatar(controller.calcularMediaDiaria(periodo, data))});
+            modelo.addRow(new Object[]{"Mediana diária (unidades)", formatar(controller.calcularMediana(periodo, data))});
+            modelo.addRow(new Object[]{"Desvio padrão (unidades)", formatar(controller.calcularDesvioPadrao(periodo, data))});
+            modelo.addRow(new Object[]{"Variação", textoVariacao});
+            jLabel_Faturamento.setText("Faturamento: R$ " + formatar(faturamento));
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de vendas.");
+            return;
+        }
+        atualizarTabela();
     }
 
     public void atualizarTabela() {
-        // preenche a jTable_Metricas e a jTable_Periodos com o resultado do cálculo
+        Periodo periodo = (Periodo) jComboBox_Periodo.getSelectedItem();
+        LocalDate inicio = LocalDate.now().withDayOfYear(1);
+        LocalDate fim = LocalDate.now();
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        try {
+            if (!jTextField_DataInicio.getText().trim().isEmpty()) {
+                inicio = LocalDate.parse(jTextField_DataInicio.getText().trim(), formato);
+            }
+            if (!jTextField_DataFim.getText().trim().isEmpty()) {
+                fim = LocalDate.parse(jTextField_DataFim.getText().trim(), formato);
+            }
+        } catch (DateTimeParseException e) {
+            mostrarMensagem("Data inválida em De/Até. Use o formato dd/mm/aaaa.");
+            return;
+        }
+        if (inicio.isAfter(fim)) {
+            mostrarMensagem("A data De não pode ser depois da data Até.");
+            return;
+        }
+        if (periodo == Periodo.SEMANA) {
+            inicio = inicio.with(DayOfWeek.MONDAY);
+        } else if (periodo == Periodo.TRIMESTRE) {
+            inicio = inicio.withMonth((inicio.getMonthValue() - 1) / 3 * 3 + 1).withDayOfMonth(1);
+        } else {
+            inicio = inicio.withDayOfYear(1);
+        }
+        javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTable_Periodos.getModel();
+        modelo.setRowCount(0);
+        try {
+            LocalDate passo = inicio;
+            while (!passo.isAfter(fim)) {
+                double variacao = controller.calcularVariacao(periodo, passo);
+                String textoVariacao;
+                if (Double.isNaN(variacao)) {
+                    textoVariacao = "Sem base de comparação";
+                } else {
+                    textoVariacao = String.format("%+.1f%%", variacao).replace(".", ",");
+                }
+                modelo.addRow(new Object[]{
+                    controller.rotuloPeriodo(periodo, passo),
+                    controller.calcularNumeroVendas(periodo, passo),
+                    formatar(controller.calcularTotalVendido(periodo, passo)),
+                    formatar(controller.calcularFaturamento(periodo, passo)),
+                    textoVariacao
+                });
+                if (periodo == Periodo.SEMANA) {
+                    passo = passo.plusWeeks(1);
+                } else if (periodo == Periodo.TRIMESTRE) {
+                    passo = passo.plusMonths(3);
+                } else {
+                    passo = passo.plusYears(1);
+                }
+            }
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de vendas.");
+        }
     }
 
     public void mostrarMensagem(String mensagem) {
