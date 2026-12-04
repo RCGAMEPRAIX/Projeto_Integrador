@@ -5,9 +5,19 @@
 package view;
 
 import controller.*;
+import dto.ItemMovimentacaoDTO;
 import dto.MovimentacaoDTO;
+import dto.ProdutoDTO;
+import exception.DadoInvalidoException;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -25,6 +35,15 @@ public class TelaHistorico extends javax.swing.JFrame {
      */
     public TelaHistorico() {
         initComponents();
+        ProdutoController produtoController = new ProdutoController();
+        try {
+            for (ProdutoDTO p : produtoController.listar()) {
+                jComboBox_Produto.addItem(p.getCodigo() + " - " + p.getNome());
+            }
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de produtos.");
+        }
+        filtrarHistorico();
     }
 
     public void voltar (){
@@ -42,28 +61,110 @@ public class TelaHistorico extends javax.swing.JFrame {
     }
 
     public void filtrarHistorico() {
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+        LocalDate inicio = null;
+        LocalDate fim = null;
+        String codigo = null;
+        try {
+            if (!jTextField_DataInicio.getText().trim().isEmpty()) {
+                inicio = LocalDate.parse(jTextField_DataInicio.getText().trim(), formato);
+            }
+            if (!jTextField_DataFim.getText().trim().isEmpty()) {
+                fim = LocalDate.parse(jTextField_DataFim.getText().trim(), formato);
+            }
+        } catch (DateTimeParseException e) {
+            mostrarMensagem("Data inválida. Use o formato dd/mm/aaaa.");
+            return;
+        }
+        if (jComboBox_Produto.getSelectedIndex() > 0) {
+            codigo = jComboBox_Produto.getSelectedItem().toString().split(" - ")[0];
+        }
+        try {
+            vendas = controller.listarVendas(inicio, fim, codigo);
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+            return;
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de vendas.");
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Vendas.getModel();
+        modelo.setRowCount(0);
+        ((DefaultTableModel) jTable_Detalhes.getModel()).setRowCount(0);
+        jLabel_Detalhes.setText("Clique em uma venda para ver os itens.");
+        for (MovimentacaoDTO venda : vendas) {
+            modelo.addRow(new Object[]{
+                venda.getId(),
+                venda.getData().format(formato),
+                venda.getItens().size(),
+                formatar(venda.getTotal())
+            });
+        }
+        atualizarResumo();
+        if (vendas.isEmpty()) {
+            mostrarMensagem("Nenhuma venda encontrada para os filtros informados");
+        }
         // lista as vendas da empresa logada no período e no produto escolhidos (RF10)
     }
 
     public void limparFiltros() {
+        jTextField_DataInicio.setText("");
+        jTextField_DataFim.setText("");
+        jComboBox_Produto.setSelectedIndex(0);
+        filtrarHistorico();
         // apaga as datas, volta o produto para "Todos" e mostra todas as vendas
     }
 
     public void mostrarDetalhes() {
+        int linha = jTable_Vendas.getSelectedRow();
+        if (linha < 0) {
+            return;
+        }
+        MovimentacaoDTO venda = vendas.get(linha);
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Detalhes.getModel();
+        modelo.setRowCount(0);
+        for (ItemMovimentacaoDTO item : venda.getItens()) {
+            double quantidade = item.getQuantidade();
+            String qtdTexto = quantidade == Math.floor(quantidade)
+                    ? String.valueOf((long) quantidade)
+                    : String.valueOf(quantidade).replace(".", ",");
+            modelo.addRow(new Object[]{
+                item.getCodigoProduto(),
+                item.getNomeProduto(),
+                item.getUnidadeMedida(),
+                qtdTexto,
+                formatar(item.getPrecoUnitario()),
+                formatar(item.getSubtotal())
+            });
+        }
+        jLabel_Detalhes.setText("Itens da venda nº " + venda.getId());
         // mostra na jTable_Detalhes os itens da venda selecionada na jTable_Vendas
     }
 
     public void atualizarResumo() {
+        double unidades = 0;
+        double faturamento = 0;
+        for (MovimentacaoDTO venda : vendas) {
+            faturamento += venda.getTotal();
+            for (ItemMovimentacaoDTO item : venda.getItens()) {
+                unidades += item.getQuantidade();
+            }
+        }
+        String unidadesTexto = unidades == Math.floor(unidades)
+                ? String.valueOf((long) unidades)
+                : String.valueOf(unidades).replace(".", ",");
+        jLabel_Resumo.setText(vendas.size() + " vendas · " + unidadesTexto + " unidades · Faturamento: R$ " + formatar(faturamento));
         // atualiza o jLabel_Resumo com o número de vendas, as unidades e o faturamento listados
     }
 
     public void mostrarMensagem(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem);
         // mostra uma mensagem para o usuário pelo JOptionPane
     }
 
     private String formatar(double valor) {
+        return String.format("%.2f", valor).replace(".", ",");
         // transforma um número em texto no formato brasileiro, com vírgula e duas casas decimais
-        return "";
     }
 
     /**
