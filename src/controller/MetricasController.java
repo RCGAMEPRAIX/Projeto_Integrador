@@ -13,6 +13,7 @@ import model.ItemMovimentacao;
 import model.Periodo;
 import model.Venda;
 import persistence.VendaDAO;
+import util.Sessao;
 
 public class MetricasController {
 
@@ -139,9 +140,11 @@ public class MetricasController {
 
     private List<Venda> vendasDoPeriodo(Periodo periodo, LocalDate data) throws IOException {
         String rotulo = rotuloPeriodo(periodo, data);
+        String cnpjLogado = Sessao.getCnpjEmpresa();
         List<Venda> resultado = new ArrayList<>();
         for (Venda venda : vendaDAO.listar()) {
-            if (rotuloPeriodo(periodo, venda.getData()).equals(rotulo)) {
+            boolean daEmpresa = cnpjLogado == null || venda.getEmpresa().getCnpj().equals(cnpjLogado);
+            if (daEmpresa && rotuloPeriodo(periodo, venda.getData()).equals(rotulo)) {
                 resultado.add(venda);
             }
         }
@@ -161,9 +164,11 @@ public class MetricasController {
     }
 
     private List<Venda> vendasEntre(LocalDate inicio, LocalDate fim) throws IOException {
+        String cnpjLogado = Sessao.getCnpjEmpresa();
         List<Venda> resultado = new ArrayList<>();
         for (Venda venda : vendaDAO.listar()) {
-            if (!venda.getData().isBefore(inicio) && !venda.getData().isAfter(fim)) {
+            boolean daEmpresa = cnpjLogado == null || venda.getEmpresa().getCnpj().equals(cnpjLogado);
+            if (daEmpresa && !venda.getData().isBefore(inicio) && !venda.getData().isAfter(fim)) {
                 resultado.add(venda);
             }
         }

@@ -47,12 +47,11 @@ public class TelaMetricas extends javax.swing.JFrame {
     }
 
     public void mostrarMensagem(String mensagem) {
-        // mostra uma mensagem para o usuário pelo JOptionPane
+        javax.swing.JOptionPane.showMessageDialog(this, mensagem);
     }
 
     private String formatar(double valor) {
-        // transforma um número em texto no formato brasileiro, com vírgula e duas casas decimais
-        return "";
+        return String.format("%.2f", valor).replace(".", ",");
     }
 
     /**
