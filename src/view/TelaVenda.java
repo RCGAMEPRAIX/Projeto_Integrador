@@ -187,7 +187,7 @@ public class TelaVenda extends javax.swing.JFrame {
         //encerra e confirma a venda
     }
 
-    public void cancelarVenda() {
+    public void voltar() {
         TelaPrincipal telaPrincipal = new TelaPrincipal();
         telaPrincipal.setVisible(true);
         this.dispose();
@@ -453,11 +453,12 @@ public class TelaVenda extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton_RemoverActionPerformed
 
     private void jButton_CancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_CancelarActionPerformed
-        cancelarVenda();
+        voltar();
     }//GEN-LAST:event_jButton_CancelarActionPerformed
 
     private void jButton_ConfirmarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_ConfirmarActionPerformed
         confirmarVenda();
+        voltar();
     }//GEN-LAST:event_jButton_ConfirmarActionPerformed
 
     private void jButton_AdicionarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_AdicionarActionPerformed
