@@ -56,6 +56,14 @@ public class TelaMetricas extends javax.swing.JFrame {
             }
         }
         try {
+            if (controller.calcularNumeroVendas(periodo, data) == 0) {
+                javax.swing.table.DefaultTableModel vazio = (javax.swing.table.DefaultTableModel) jTable_Metricas.getModel();
+                vazio.setRowCount(0);
+                jLabel_Faturamento.setText("Faturamento: R$ " + formatar(0));
+                mostrarMensagem("Nenhuma venda registrada no período.");
+                atualizarTabela();
+                return;
+            }
             double faturamento = controller.calcularFaturamento(periodo, data);
             double variacao = controller.calcularVariacao(periodo, data);
             String textoVariacao;
