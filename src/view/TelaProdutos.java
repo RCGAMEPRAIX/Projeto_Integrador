@@ -130,10 +130,11 @@ public class TelaProdutos extends javax.swing.JFrame {
 
     public void excluirProduto() {
         String codigo = jTextField_Codigo.getText().trim();
-        if (codigo.isEmpty()) {
+        if (codigo.isEmpty() || jTextField_Codigo.isEditable()) {
             mostrarMensagem("Busque um produto antes de excluir.");
             return;
         }
+
         int resposta = JOptionPane.showConfirmDialog(this,
                 "Excluir o produto " + codigo + " - " + jTextField_Nome.getText() + "?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
@@ -141,11 +142,21 @@ public class TelaProdutos extends javax.swing.JFrame {
             return;
         }
         try {
+            double estoque = controller.consultarEstoque(codigo);
+            if (estoque > 0) {
+                int resposta2 = JOptionPane.showConfirmDialog(this,
+                        "O produto ainda tem " + formatar(estoque) + " " + jComboBox_UnidadeMedida.getSelectedItem()
+                        + " em estoque. Excluir mesmo assim?",
+                        "Produto com estoque", JOptionPane.YES_NO_OPTION);
+                if (resposta2 != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
             controller.excluir(codigo);
             if (controller.buscar(codigo) != null) {
-                mostrarMensagem("O produto tem movimentações e foi inativado.");
+                mostrarMensagem("Produto inativado: ele possui movimentações registradas e o histórico foi preservado.");
             } else {
-                mostrarMensagem("Produto excluído.");
+                mostrarMensagem("Produto excluído com sucesso.");
             }
             limparCampos();
             atualizarTabela();
@@ -218,8 +229,16 @@ public class TelaProdutos extends javax.swing.JFrame {
         try {
             ProdutoDTO dto = controller.buscar(texto);
             if (dto == null) {
-                mostrarMensagem("Produto não encontrado.");
-                return;
+                for (ProdutoDTO p : controller.listar()) {
+                    if (p.getNome().equalsIgnoreCase(texto)) {
+                        dto = p;
+                        break;
+                    }
+                }
+                if (dto == null) {
+                    mostrarMensagem("Produto não encontrado.");
+                    return;
+                }
             }
             jTextField_Codigo.setText(dto.getCodigo());
             jTextField_Nome.setText(dto.getNome());
