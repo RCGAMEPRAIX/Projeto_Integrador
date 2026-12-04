@@ -6,6 +6,8 @@ import exception.DadoInvalidoException;
 import exception.EstoqueInsuficienteException;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import model.Compra;
 import model.Empresa;
 import model.ItemMovimentacao;
@@ -84,19 +86,25 @@ public class MovimentacaoController {
     public void registrarVenda(MovimentacaoDTO dto) throws EstoqueInsuficienteException, DadoInvalidoException, IOException {
         Venda venda = paraVenda(dto);
 
-        int maiorId = 0;
-        for (Venda v : vendaDAO.listar()) {
-            if (v.getId() > maiorId) {
-                maiorId = v.getId();
-            }
+        List<Double> saldosAntigos = new ArrayList<>();
+        for (ItemMovimentacao item : venda.getItens()) {
+            saldosAntigos.add(item.getProduto().getQuantidade());
         }
-        venda.setId(maiorId + 1);
 
         venda.aplicarNoEstoque();
 
-        vendaDAO.salvar(venda);
-        for (ItemMovimentacao item : venda.getItens()) {
-            produtoDAO.salvar(item.getProduto());
+        try {
+            for (ItemMovimentacao item : venda.getItens()) {
+                produtoDAO.salvar(item.getProduto());
+            }
+            vendaDAO.salvar(venda);
+        } catch (IOException e) {
+            for (int i = 0; i < venda.getItens().size(); i++) {
+                Produto produto = venda.getItens().get(i).getProduto();
+                produto.setQuantidade(saldosAntigos.get(i));
+                produtoDAO.salvar(produto);
+            }
+            throw e;
         }
     }
 
