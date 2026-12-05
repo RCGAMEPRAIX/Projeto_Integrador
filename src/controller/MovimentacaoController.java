@@ -11,12 +11,14 @@ import java.util.List;
 import model.Compra;
 import model.Empresa;
 import model.ItemMovimentacao;
+import model.Movimentacao;
 import model.Produto;
 import model.Venda;
 import persistence.CompraDAO;
 import persistence.EmpresaDAO;
 import persistence.ProdutoDAO;
 import persistence.VendaDAO;
+import util.Sessao;
 
 public class MovimentacaoController {
 
@@ -108,6 +110,47 @@ public class MovimentacaoController {
         }
     }
 
+    public List<MovimentacaoDTO> listarVendas(LocalDate inicio, LocalDate fim, String codigoProduto) throws DadoInvalidoException, IOException {
+        if (inicio != null && fim != null && fim.isBefore(inicio)) {
+            throw new DadoInvalidoException("Período inválido: a data final não pode ser anterior à data inicial.");
+        }
+
+        String cnpjLogado = Sessao.getCnpjEmpresa();
+        List<MovimentacaoDTO> lista = new ArrayList<>();
+        for (Venda venda : vendaDAO.listar()) {
+            if (cnpjLogado != null && !venda.getEmpresa().getCnpj().equals(cnpjLogado)) {
+                continue;
+            }
+            if (inicio != null && venda.getData().isBefore(inicio)) {
+                continue;
+            }
+            if (fim != null && venda.getData().isAfter(fim)) {
+                continue;
+            }
+            if (codigoProduto != null) {
+                boolean temProduto = false;
+                for (ItemMovimentacao item : venda.getItens()) {
+                    if (item.getProduto().getCodigo().equalsIgnoreCase(codigoProduto)) {
+                        temProduto = true;
+                    }
+                }
+                if (!temProduto) {
+                    continue;
+                }
+            }
+            lista.add(paraDTO(venda));
+        }
+
+        lista.sort((a, b) -> {
+            int comparacao = b.getData().compareTo(a.getData());
+            if (comparacao != 0) {
+                return comparacao;
+            }
+            return b.getId() - a.getId();
+        });
+        return lista;
+    }
+
     public boolean temMovimentacao(Produto produto) throws IOException {
         for (Compra compra : compraDAO.listar()) {
             for (ItemMovimentacao item : compra.getItens()) {
@@ -124,6 +167,28 @@ public class MovimentacaoController {
             }
         }
         return false;
+    }
+
+    private MovimentacaoDTO paraDTO(Movimentacao movimentacao) {
+        MovimentacaoDTO dto = new MovimentacaoDTO();
+        dto.setId(movimentacao.getId());
+        dto.setData(movimentacao.getData());
+        dto.setCnpjEmpresa(movimentacao.getEmpresa().getCnpj());
+
+        List<ItemMovimentacaoDTO> itens = new ArrayList<>();
+        for (ItemMovimentacao item : movimentacao.getItens()) {
+            ItemMovimentacaoDTO itemDTO = new ItemMovimentacaoDTO();
+            itemDTO.setCodigoProduto(item.getProduto().getCodigo());
+            itemDTO.setNomeProduto(item.getProduto().getNome());
+            itemDTO.setUnidadeMedida(item.getProduto().getUnidadeMedida());
+            itemDTO.setQuantidade(item.getQuantidade());
+            itemDTO.setPrecoUnitario(item.getPrecoUnitario());
+            itemDTO.setSubtotal(item.getSubtotal());
+            itens.add(itemDTO);
+        }
+        dto.setItens(itens);
+        dto.setTotal(movimentacao.calcularTotal());
+        return dto;
     }
 
     private Compra paraCompra(MovimentacaoDTO dto) throws DadoInvalidoException, IOException {
