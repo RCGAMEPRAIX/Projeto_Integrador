@@ -6,6 +6,9 @@ package view;
 
 import controller.*;
 import model.Periodo;
+import model.Produto;
+import java.util.List;
+import java.util.Map;
 import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -94,13 +97,17 @@ public class TelaMetricas extends javax.swing.JFrame {
         Periodo periodo = (Periodo) jComboBox_Periodo.getSelectedItem();
         LocalDate inicio = LocalDate.now().withDayOfYear(1);
         LocalDate fim = LocalDate.now();
+        LocalDate filtroInicio = null;
+        LocalDate filtroFim = null;
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         try {
             if (!jTextField_DataInicio.getText().trim().isEmpty()) {
-                inicio = LocalDate.parse(jTextField_DataInicio.getText().trim(), formato);
+                filtroInicio = LocalDate.parse(jTextField_DataInicio.getText().trim(), formato);
+                inicio = filtroInicio;
             }
             if (!jTextField_DataFim.getText().trim().isEmpty()) {
-                fim = LocalDate.parse(jTextField_DataFim.getText().trim(), formato);
+                filtroFim = LocalDate.parse(jTextField_DataFim.getText().trim(), formato);
+                fim = filtroFim;
             }
         } catch (DateTimeParseException e) {
             mostrarMensagem("Data inválida em De/Até. Use o formato dd/mm/aaaa.");
@@ -108,6 +115,43 @@ public class TelaMetricas extends javax.swing.JFrame {
         }
         if (inicio.isAfter(fim)) {
             mostrarMensagem("A data De não pode ser depois da data Até.");
+            return;
+        }
+        try {
+            List<Produto> maisVendidos = controller.getProdutoMaisVendido(filtroInicio, filtroFim);
+            if (maisVendidos.isEmpty()) {
+                jLabel_MaisVendido.setText("Produto mais vendido: Nenhuma venda registrada no período");
+                jLabel_MaiorPeriodo.setText("Período de maior venda: Nenhuma venda registrada no período");
+            } else {
+                Map<String, Double> unidades = controller.agruparPorPeriodo(periodo, filtroInicio, filtroFim);
+                Map<String, Double> faturamentos = controller.faturamentoPorPeriodo(periodo, filtroInicio, filtroFim);
+                double totalUnidades = 0;
+                for (double u : unidades.values()) {
+                    totalUnidades += u;
+                }
+                String textoProdutos = "";
+                for (Produto produto : maisVendidos) {
+                    double participacao = controller.calcularParticipacao(produto, filtroInicio, filtroFim);
+                    if (!textoProdutos.isEmpty()) {
+                        textoProdutos += "; ";
+                    }
+                    textoProdutos += produto.getNome() + " (código " + produto.getCodigo() + ") - "
+                            + formatar(totalUnidades * participacao / 100) + " unidades - "
+                            + String.format("%.1f%%", participacao).replace(".", ",");
+                }
+                jLabel_MaisVendido.setText("Produto mais vendido: " + textoProdutos);
+                String textoPeriodos = "";
+                for (String rotulo : controller.getPeriodoMaiorVenda(periodo, filtroInicio, filtroFim)) {
+                    if (!textoPeriodos.isEmpty()) {
+                        textoPeriodos += "; ";
+                    }
+                    textoPeriodos += rotulo + " - " + formatar(unidades.get(rotulo)) + " unidades - R$ "
+                            + formatar(faturamentos.get(rotulo));
+                }
+                jLabel_MaiorPeriodo.setText("Período de maior venda: " + textoPeriodos);
+            }
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de vendas.");
             return;
         }
         if (periodo == Periodo.SEMANA) {
