@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -58,7 +59,7 @@ public class VendaDAO implements Repositorio<Venda> {
         if (arquivo.getParentFile() != null) {
             arquivo.getParentFile().mkdirs();
         }
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo, StandardCharsets.UTF_8))) {
             for (Venda v : vendas) {
                 escritor.println(paraLinha(v));
             }
@@ -86,7 +87,7 @@ public class VendaDAO implements Repositorio<Venda> {
             produtos.put(p.getCodigo(), p);
         }
 
-        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivo))) {
+        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivo, StandardCharsets.UTF_8))) {
             String linha;
             while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
@@ -117,7 +118,7 @@ public class VendaDAO implements Repositorio<Venda> {
         if (arquivo.getParentFile() != null) {
             arquivo.getParentFile().mkdirs();
         }
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo, StandardCharsets.UTF_8))) {
             for (Venda v : vendas) {
                 escritor.println(paraLinha(v));
             }

@@ -176,7 +176,7 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="22" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Buscar, editar ou excluir empresa"/>
+            <Property name="text" type="java.lang.String" value="Buscar, editar ou inativar empresa"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="jLabel_Busca">
@@ -289,7 +289,7 @@
         </Component>
         <Component class="javax.swing.JButton" name="jButton_Excluir">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Excluir"/>
+            <Property name="text" type="java.lang.String" value="Inativar"/>
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton_ExcluirActionPerformed"/>

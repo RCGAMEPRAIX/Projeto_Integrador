@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -60,7 +61,7 @@ public class CompraDAO implements Repositorio<Compra> {
         if (arquivo.getParentFile() != null) {
             arquivo.getParentFile().mkdirs();
         }
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo, StandardCharsets.UTF_8))) {
             for (Compra c : compras) {
                 escritor.println(paraLinha(c));
             }
@@ -92,7 +93,7 @@ public class CompraDAO implements Repositorio<Compra> {
             produtos.put(p.getCodigo(), p);
         }
 
-        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivo))) {
+        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivo, StandardCharsets.UTF_8))) {
             String linha;
             while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
@@ -123,7 +124,7 @@ public class CompraDAO implements Repositorio<Compra> {
         if (arquivo.getParentFile() != null) {
             arquivo.getParentFile().mkdirs();
         }
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo, StandardCharsets.UTF_8))) {
             for (Compra c : compras) {
                 escritor.println(paraLinha(c));
             }

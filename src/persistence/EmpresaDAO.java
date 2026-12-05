@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
             return empresas;
         }
 
-        try (BufferedReader leitor = new BufferedReader(new FileReader(caminhoArquivo))) {
+        try (BufferedReader leitor = new BufferedReader(new FileReader(caminhoArquivo, StandardCharsets.UTF_8))) {
             String linha;
 
             while ((linha = leitor.readLine()) != null) {
@@ -125,7 +126,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
                 objeto.isAtivo());
 
         try (BufferedWriter escritor = new BufferedWriter(
-                new FileWriter(caminhoArquivo, true))) {
+                new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, true))) {
 
             escritor.write(paraLinha(novaEmpresa));
             escritor.newLine();
@@ -154,7 +155,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
                 empresas.set(i, empresaAlterada);
 
                 try (BufferedWriter escritor = new BufferedWriter(
-                        new FileWriter(caminhoArquivo, false))) {
+                        new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, false))) {
 
                     for (Empresa e : empresas) {
                         escritor.write(paraLinha(e));
@@ -183,7 +184,7 @@ public class EmpresaDAO implements Repositorio<Empresa> {
         }
 
         try (BufferedWriter escritor = new BufferedWriter(
-                new FileWriter(caminhoArquivo, false))) {
+                new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, false))) {
 
             for (Empresa empresa : empresas) {
                 escritor.write(paraLinha(empresa));

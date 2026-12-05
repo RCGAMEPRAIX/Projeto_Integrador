@@ -2,6 +2,7 @@ package model;
 
 import exception.DadoInvalidoException;
 import exception.EstoqueInsuficienteException;
+import util.Validador;
 
 public abstract class Produto {
 
@@ -95,7 +96,7 @@ public abstract class Produto {
 
     public void setCodigo(String codigo) throws DadoInvalidoException {
         if (codigo == null || codigo.trim().isEmpty()
-                || codigo.contains(";") || codigo.contains(",") || codigo.contains("|")) {
+                || Validador.temSeparador(codigo)) {
             throw new DadoInvalidoException("Código não pode estar vazio ou conter ';', ',' e '|'.");
         }
         this.codigo = codigo.trim();
@@ -106,8 +107,8 @@ public abstract class Produto {
     }
 
     public void setNome(String nome) throws DadoInvalidoException {
-        if (nome == null || nome.trim().isEmpty() || nome.contains(";")) {
-            throw new DadoInvalidoException("Nome não pode estar vazio ou conter ';'");
+        if (nome == null || nome.trim().isEmpty() || Validador.temSeparador(nome)) {
+            throw new DadoInvalidoException("Nome não pode estar vazio ou conter ';', ',' e '|'.");
         }
         this.nome = nome.trim();
     }
@@ -120,8 +121,8 @@ public abstract class Produto {
         if (descricao == null) {
             descricao = "";
         }
-        if (descricao.contains(";")) {
-            throw new DadoInvalidoException("Descrição não pode conter ';'.");
+        if (Validador.temSeparador(descricao)) {
+            throw new DadoInvalidoException("Descrição não pode conter ';', ',' e '|'.");
         }
         this.descricao = descricao.trim();
     }
@@ -131,8 +132,8 @@ public abstract class Produto {
     }
 
     public void setCategoria(String categoria) throws DadoInvalidoException {
-        if (categoria == null || categoria.trim().isEmpty() || categoria.contains(";")) {
-            throw new DadoInvalidoException("Categoria não pode estar vazio ou conter ';'");
+        if (categoria == null || categoria.trim().isEmpty() || Validador.temSeparador(categoria)) {
+            throw new DadoInvalidoException("Categoria não pode estar vazia ou conter ';', ',' e '|'.");
         }
         this.categoria = categoria.trim();
     }

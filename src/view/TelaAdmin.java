@@ -108,7 +108,7 @@ public class TelaAdmin extends javax.swing.JFrame {
                 jButton_NovaEmpresa.setText("Cadastrar nova empresa");
                 jButton_NovaEmpresa.addActionListener(this::jButton_NovaEmpresaActionPerformed);
 
-                jButton_GerenciarEmpresas.setText("Buscar, editar ou excluir empresa");
+                jButton_GerenciarEmpresas.setText("Buscar, editar ou inativar empresa");
                 jButton_GerenciarEmpresas.addActionListener(this::jButton_GerenciarEmpresasActionPerformed);
 
                 jLabel_Resumo.setForeground(new java.awt.Color(31, 78, 121));

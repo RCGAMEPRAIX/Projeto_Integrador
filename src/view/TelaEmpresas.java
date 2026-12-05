@@ -157,8 +157,8 @@ public class TelaEmpresas extends javax.swing.JFrame {
 
         int resposta = javax.swing.JOptionPane.showConfirmDialog(
                 this,
-                "Deseja realmente excluir esta empresa e seu usuário?",
-                "Confirmar exclusão",
+                "Deseja inativar esta empresa? O histórico será mantido e o usuário não poderá mais entrar.",
+                "Confirmar inativação",
                 javax.swing.JOptionPane.YES_NO_OPTION);
 
         if (resposta == javax.swing.JOptionPane.YES_OPTION) {
@@ -166,12 +166,13 @@ public class TelaEmpresas extends javax.swing.JFrame {
             try {
                 controller.excluir(jTextField_Cnpj.getText().trim());
 
-                mostrarMensagem("Empresa e usuário excluídos com sucesso!");
+                empresaAtivaSelecionada = false;
+                jLabel_Situacao.setText("Inativa");
 
-                limparCampos();
+                mostrarMensagem("Empresa inativada com sucesso!");
 
-            } catch (java.io.IOException erro) {
-                mostrarMensagem("Erro ao excluir: " + erro.getMessage());
+            } catch (java.io.IOException | exception.DadoInvalidoException erro) {
+                mostrarMensagem("Erro ao inativar: " + erro.getMessage());
             }
         }
     }
@@ -319,7 +320,7 @@ public class TelaEmpresas extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         jLabel_Titulo.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
-        jLabel_Titulo.setText("Buscar, editar ou excluir empresa");
+        jLabel_Titulo.setText("Buscar, editar ou inativar empresa");
 
         jLabel_Busca.setText("CNPJ ou razão social:");
 
@@ -357,7 +358,7 @@ public class TelaEmpresas extends javax.swing.JFrame {
         jButton_Editar.setText("Editar");
         jButton_Editar.addActionListener(this::jButton_EditarActionPerformed);
 
-        jButton_Excluir.setText("Excluir");
+        jButton_Excluir.setText("Inativar");
         jButton_Excluir.addActionListener(this::jButton_ExcluirActionPerformed);
 
         jButton_Limpar.setText("Limpar");

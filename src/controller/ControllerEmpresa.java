@@ -28,29 +28,7 @@ public class ControllerEmpresa {
                     "Os dados da empresa não foram informados.");
         }
 
-        if (empresaDTO.getCnpj() != null &&
-                empresaDTO.getCnpj().contains(";")) {
-            throw new DadoInvalidoException(
-                    "O CNPJ não pode conter ponto e vírgula.");
-        }
-
-        if (empresaDTO.getRazaoSocial() != null &&
-                empresaDTO.getRazaoSocial().contains(";")) {
-            throw new DadoInvalidoException(
-                    "A Razão Social não pode conter ponto e vírgula.");
-        }
-
-        if (empresaDTO.getTelefone() != null &&
-                empresaDTO.getTelefone().contains(";")) {
-            throw new DadoInvalidoException(
-                    "O telefone não pode conter ponto e vírgula.");
-        }
-
-        if (empresaDTO.getEmail() != null &&
-                empresaDTO.getEmail().contains(";")) {
-            throw new DadoInvalidoException(
-                    "O e-mail não pode conter ponto e vírgula.");
-        }
+        validarSeparadores(empresaDTO);
 
         if (!Validador.validarCnpj(empresaDTO.getCnpj())) {
             throw new DadoInvalidoException("CNPJ inválido.");
@@ -80,6 +58,23 @@ public class ControllerEmpresa {
         empresaDAO.salvar(empresa);
     }
 
+    // RN06
+    private void validarSeparadores(EmpresaDTO dto) throws DadoInvalidoException {
+        String aviso = " não pode conter ';', ',' ou '|'.";
+        if (Validador.temSeparador(dto.getCnpj())) {
+            throw new DadoInvalidoException("O CNPJ" + aviso);
+        }
+        if (Validador.temSeparador(dto.getRazaoSocial())) {
+            throw new DadoInvalidoException("A Razão Social" + aviso);
+        }
+        if (Validador.temSeparador(dto.getTelefone())) {
+            throw new DadoInvalidoException("O telefone" + aviso);
+        }
+        if (Validador.temSeparador(dto.getEmail())) {
+            throw new DadoInvalidoException("O e-mail" + aviso);
+        }
+    }
+
     public EmpresaDTO buscar(String cnpj) throws IOException {
         Empresa empresa = empresaDAO.buscar(cnpj);
         if (empresa == null) {
@@ -96,29 +91,7 @@ public class ControllerEmpresa {
             throw new DadoInvalidoException(
                     "Os dados da empresa não foram informados.");
         }
-        if (empresaDTO.getCnpj() != null &&
-                empresaDTO.getCnpj().contains(";")) {
-            throw new DadoInvalidoException(
-                    "O CNPJ não pode conter ponto e vírgula.");
-        }
-
-        if (empresaDTO.getRazaoSocial() != null &&
-                empresaDTO.getRazaoSocial().contains(";")) {
-            throw new DadoInvalidoException(
-                    "A Razão Social não pode conter ponto e vírgula.");
-        }
-
-        if (empresaDTO.getTelefone() != null &&
-                empresaDTO.getTelefone().contains(";")) {
-            throw new DadoInvalidoException(
-                    "O telefone não pode conter ponto e vírgula.");
-        }
-
-        if (empresaDTO.getEmail() != null &&
-                empresaDTO.getEmail().contains(";")) {
-            throw new DadoInvalidoException(
-                    "O e-mail não pode conter ponto e vírgula.");
-        }
+        validarSeparadores(empresaDTO);
 
         if (!Validador.validarCnpj(cnpj)) {
             throw new DadoInvalidoException("CNPJ inválido.");
@@ -165,17 +138,22 @@ public class ControllerEmpresa {
         return empresasDTO;
     }
 
-    public void excluir(String cnpj) throws IOException {
+    // RF03: "excluir" apenas inativa. Nada é apagado; o CNPJ continua reservado
+    // (RN03), o histórico é mantido e o login do cliente fica bloqueado (RN09).
+    public void excluir(String cnpj) throws IOException, DadoInvalidoException {
 
         Empresa empresa = empresaDAO.buscar(cnpj);
 
         if (empresa == null) {
-            return;
+            throw new DadoInvalidoException("Empresa não encontrada.");
         }
 
-        controllerUsuario.excluirPorEmpresa(empresa.getId());
+        if (!empresa.isAtivo()) {
+            throw new DadoInvalidoException("A empresa já está inativa.");
+        }
 
-        empresaDAO.excluir(cnpj);
+        empresa.setAtivo(false);
+        empresaDAO.atualizar(cnpj, empresa);
     }
 
     public void cadastrarComUsuario(

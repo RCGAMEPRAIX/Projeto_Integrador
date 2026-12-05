@@ -9,6 +9,7 @@ import model.Empresa;
 
 import persistence.UsuarioDAO;
 import exception.DadoInvalidoException;
+import util.Validador;
 
 public class ControllerUsuario {
 
@@ -26,7 +27,8 @@ public class ControllerUsuario {
         }
     }
 
-    public UsuarioDTO autenticar(String login, String senha) throws IOException {
+    public UsuarioDTO autenticar(String login, String senha)
+            throws IOException, DadoInvalidoException {
 
         if (login == null || senha == null) {
             return null;
@@ -41,6 +43,11 @@ public class ControllerUsuario {
         if (usuario.getSenhaHash() == null ||
                 !usuario.getSenhaHash().equals(senha)) {
             return null;
+        }
+
+        if (usuario.getEmpresa() != null && !usuario.getEmpresa().isAtivo()) {
+            throw new DadoInvalidoException(
+                    "Empresa inativa. Procure o administrador.");
         }
 
         return new UsuarioDTO(
@@ -84,14 +91,14 @@ public class ControllerUsuario {
                     "A senha deve ter pelo menos 3 caracteres.");
         }
 
-        if (usuarioDTO.getLogin().contains(";")) {
+        if (Validador.temSeparador(usuarioDTO.getLogin())) {
             throw new DadoInvalidoException(
-                    "O login não pode conter ponto e vírgula.");
+                    "O login não pode conter ';', ',' ou '|'.");
         }
 
-        if (usuarioDTO.getSenha().contains(";")) {
+        if (Validador.temSeparador(usuarioDTO.getSenha())) {
             throw new DadoInvalidoException(
-                    "A senha não pode conter ponto e vírgula.");
+                    "A senha não pode conter ';', ',' ou '|'.");
         }
 
         if (usuarioDAO.buscar(usuarioDTO.getLogin()) != null) {
@@ -135,9 +142,9 @@ public class ControllerUsuario {
                     "A senha deve ter pelo menos 3 caracteres.");
         }
 
-        if (novaSenha.contains(";")) {
+        if (Validador.temSeparador(novaSenha)) {
             throw new DadoInvalidoException(
-                    "A senha não pode conter ponto e vírgula.");
+                    "A senha não pode conter ';', ',' ou '|'.");
         }
 
         boolean atualizado = usuarioDAO.atualizarSenha(idEmpresa, novaSenha);

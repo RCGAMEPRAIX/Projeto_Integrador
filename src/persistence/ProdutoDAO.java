@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -50,7 +51,7 @@ public class ProdutoDAO implements Repositorio<Produto> {
         if (arquivo.getParentFile() != null) {
             arquivo.getParentFile().mkdirs();
         }
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo, StandardCharsets.UTF_8))) {
             for (Produto p : produtos) {
                 escritor.println(paraLinha(p));
             }
@@ -76,7 +77,7 @@ public class ProdutoDAO implements Repositorio<Produto> {
             empresas.put(e.getCnpj(), e);
         }
 
-        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivo))) {
+        try (BufferedReader leitor = new BufferedReader(new FileReader(arquivo, StandardCharsets.UTF_8))) {
             String linha;
             while ((linha = leitor.readLine()) != null) {
                 if (linha.trim().isEmpty()) {
@@ -107,7 +108,7 @@ public class ProdutoDAO implements Repositorio<Produto> {
         if (arquivo.getParentFile() != null) {
             arquivo.getParentFile().mkdirs();
         }
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo))) {
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(arquivo, StandardCharsets.UTF_8))) {
             for (Produto p : produtos) {
                 escritor.println(paraLinha(p));
             }
