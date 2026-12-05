@@ -5,6 +5,12 @@ public final class Validador {
     private Validador() {
     }
 
+    // RN06: ';' separa os campos, ',' e '|' separam os itens nos arquivos de dados.
+    public static boolean temSeparador(String texto) {
+        return texto != null
+                && (texto.contains(";") || texto.contains(",") || texto.contains("|"));
+    }
+
     public static boolean validarCnpj(String cnpj) {
         if (cnpj == null || cnpj.contains(";")) {
             return false;

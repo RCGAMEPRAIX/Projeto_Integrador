@@ -5,6 +5,7 @@ import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -76,7 +77,7 @@ public class UsuarioDAO implements Repositorio<Usuario> {
 
         // Lê os usuários armazenados no arquivo.
         try (BufferedReader leitor = new BufferedReader(
-                new FileReader(caminhoArquivo))) {
+                new FileReader(caminhoArquivo, StandardCharsets.UTF_8))) {
 
             String linha;
 
@@ -97,7 +98,7 @@ public class UsuarioDAO implements Repositorio<Usuario> {
     @Override
     public void salvar(Usuario objeto) throws IOException {
         try (BufferedWriter escritor = new BufferedWriter(
-                new FileWriter(caminhoArquivo, true))) {
+                new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, true))) {
 
             escritor.write(paraLinha(objeto));
             escritor.newLine();
@@ -186,7 +187,7 @@ public class UsuarioDAO implements Repositorio<Usuario> {
         }
 
         try (BufferedWriter escritor = new BufferedWriter(
-                new FileWriter(caminhoArquivo, false))) {
+                new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, false))) {
 
             for (Usuario usuario : usuarios) {
                 escritor.write(paraLinha(usuario));
@@ -210,7 +211,7 @@ public class UsuarioDAO implements Repositorio<Usuario> {
         }
 
         try (BufferedWriter escritor = new BufferedWriter(
-                new FileWriter(caminhoArquivo, false))) {
+                new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, false))) {
 
             for (Usuario usuario : usuarios) {
                 escritor.write(paraLinha(usuario));
@@ -227,7 +228,7 @@ public class UsuarioDAO implements Repositorio<Usuario> {
                 usuario.getEmpresa().getId() == idEmpresa);
 
         try (BufferedWriter escritor = new BufferedWriter(
-                new FileWriter(caminhoArquivo, false))) {
+                new FileWriter(caminhoArquivo, StandardCharsets.UTF_8, false))) {
 
             for (Usuario usuario : usuarios) {
                 escritor.write(paraLinha(usuario));

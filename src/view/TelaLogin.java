@@ -64,6 +64,9 @@ public class TelaLogin extends javax.swing.JFrame {
 
                         abrirMenu(usuario);
 
+                } catch (exception.DadoInvalidoException erro) {
+                        mostrarMensagem(erro.getMessage());
+
                 } catch (java.io.IOException erro) {
                         mostrarMensagem("Erro ao realizar login: " + erro.getMessage());
                 }

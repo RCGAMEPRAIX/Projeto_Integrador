@@ -6,11 +6,17 @@ package view;
 
 import controller.*;
 import dto.ProdutoDTO;
+import dto.ItemMovimentacaoDTO;
+import dto.MovimentacaoDTO;
 import exception.DadoInvalidoException;
+import java.awt.Color;
+import java.awt.Component;
 import java.io.IOException;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import util.Sessao;
 
@@ -29,10 +35,38 @@ public class TelaProdutos extends javax.swing.JFrame {
      */
     public TelaProdutos() {
         initComponents();
+
+        String nomeEmpresa = Sessao.getNomeEmpresa();
+        jLabel_Empresa.setText(nomeEmpresa != null ? nomeEmpresa : "Empresa não identificada");
+
+        // RF13: pinta a linha conforme a situação do estoque (coluna 7)
+        // vermelho = "Sem estoque", amarelo = "Estoque baixo"; o texto da situação continua aparecendo
+        jTable_Produtos.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tabela, Object valor,
+                    boolean selecionado, boolean foco, int linha, int coluna) {
+                Component celula = super.getTableCellRendererComponent(tabela, valor, selecionado, foco, linha, coluna);
+                if (!selecionado) {
+                    String situacao = String.valueOf(tabela.getValueAt(linha, 7));
+                    if (situacao.equals("Sem estoque")) {
+                        celula.setBackground(new Color(255, 199, 199));
+                        celula.setForeground(Color.BLACK);
+                    } else if (situacao.equals("Estoque baixo")) {
+                        celula.setBackground(new Color(255, 235, 156));
+                        celula.setForeground(Color.BLACK);
+                    } else {
+                        celula.setBackground(tabela.getBackground());
+                        celula.setForeground(tabela.getForeground());
+                    }
+                }
+                return celula;
+            }
+        });
+
         atualizarTabela();
     }
 
-    public void voltar (){
+    public void voltar() {
         TelaPrincipal telaPrincipal = new TelaPrincipal();
         telaPrincipal.setVisible(true);
         this.dispose();
@@ -70,7 +104,7 @@ public class TelaProdutos extends javax.swing.JFrame {
 
     public void editarProduto() {
         if (jTextField_Codigo.getText().trim().isEmpty()) {
-            mostrarMensagem("Busque um produto antes de editar.");
+            mostrarMensagem("Selecione um produto na lista antes de editar.");
             return;
         }
         if (!validarCampos()) {
@@ -82,7 +116,7 @@ public class TelaProdutos extends javax.swing.JFrame {
                 return;
             }
             controller.editar(dto);
-            mostrarMensagem("Produto alterado com sucesso.");
+            mostrarMensagem("Produto atualizado.");
             limparCampos();
             atualizarTabela();
         } catch (NumberFormatException e) {
@@ -96,10 +130,11 @@ public class TelaProdutos extends javax.swing.JFrame {
 
     public void excluirProduto() {
         String codigo = jTextField_Codigo.getText().trim();
-        if (codigo.isEmpty()) {
+        if (codigo.isEmpty() || jTextField_Codigo.isEditable()) {
             mostrarMensagem("Busque um produto antes de excluir.");
             return;
         }
+
         int resposta = JOptionPane.showConfirmDialog(this,
                 "Excluir o produto " + codigo + " - " + jTextField_Nome.getText() + "?",
                 "Confirmar exclusão", JOptionPane.YES_NO_OPTION);
@@ -107,11 +142,21 @@ public class TelaProdutos extends javax.swing.JFrame {
             return;
         }
         try {
+            double estoque = controller.consultarEstoque(codigo);
+            if (estoque > 0) {
+                int resposta2 = JOptionPane.showConfirmDialog(this,
+                        "O produto ainda tem " + formatar(estoque) + " " + jComboBox_UnidadeMedida.getSelectedItem()
+                        + " em estoque. Excluir mesmo assim?",
+                        "Produto com estoque", JOptionPane.YES_NO_OPTION);
+                if (resposta2 != JOptionPane.YES_OPTION) {
+                    return;
+                }
+            }
             controller.excluir(codigo);
             if (controller.buscar(codigo) != null) {
-                mostrarMensagem("O produto tem movimentações e foi inativado.");
+                mostrarMensagem("Produto inativado: ele possui movimentações registradas e o histórico foi preservado.");
             } else {
-                mostrarMensagem("Produto excluído.");
+                mostrarMensagem("Produto excluído com sucesso.");
             }
             limparCampos();
             atualizarTabela();
@@ -123,11 +168,56 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     public void registrarEntrada() {
-        // registra a entrada de estoque (compra) do produto selecionado (RF07)
+        String codigo = jTextField_Codigo.getText().trim();
+        if (codigo.isEmpty() || jTextField_Codigo.isEditable()) {
+            mostrarMensagem("Selecione um produto na lista antes de registrar a entrada.");
+            return;
+        }
+        if (jTextField_QtdEntrada.getText().trim().isEmpty()
+                || jTextField_PrecoEntrada.getText().trim().isEmpty()) {
+            mostrarMensagem("Informe a quantidade e o preço unitário.");
+            return;
+        }
+        try {
+            double quantidade = lerNumero(jTextField_QtdEntrada, "Quantidade");
+            double preco = lerNumero(jTextField_PrecoEntrada, "Preço unitário");
+
+            int resposta = JOptionPane.showConfirmDialog(this,
+                    "Registrar entrada de " + jTextField_QtdEntrada.getText().trim() + " "
+                    + jComboBox_UnidadeMedida.getSelectedItem() + " de " + jTextField_Nome.getText()
+                    + " a R$ " + formatar(preco) + " cada (total R$ " + formatar(quantidade * preco) + ")?",
+                    "Confirmar entrada", JOptionPane.YES_NO_OPTION);
+            if (resposta != JOptionPane.YES_OPTION) {
+                return;
+            }
+
+            ItemMovimentacaoDTO item = new ItemMovimentacaoDTO();
+            item.setCodigoProduto(codigo);
+            item.setQuantidade(quantidade);
+            item.setPrecoUnitario(preco);
+
+            MovimentacaoDTO dto = new MovimentacaoDTO();
+            dto.setCnpjEmpresa(Sessao.getCnpjEmpresa());
+            dto.getItens().add(item);
+
+            controller.getMovController().registrarCompra(dto);
+
+            String nome = jTextField_Nome.getText();
+            mostrarMensagem("Entrada registrada. Novo saldo de " + nome + ": "
+                    + controller.consultarEstoque(codigo));
+            limparCampos();
+            atualizarTabela();
+        } catch (NumberFormatException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (DadoInvalidoException e) {
+            mostrarMensagem(e.getMessage());
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível gravar a entrada.");
+        }
     }
 
     public void consultarEstoque() {
-        // recarrega a tabela com a quantidade atual de cada produto, com ou sem os inativos (RF09)
+        atualizarTabela();
     }
 
     public void buscarProduto() {
@@ -139,8 +229,16 @@ public class TelaProdutos extends javax.swing.JFrame {
         try {
             ProdutoDTO dto = controller.buscar(texto);
             if (dto == null) {
-                mostrarMensagem("Produto não encontrado.");
-                return;
+                for (ProdutoDTO p : controller.listar()) {
+                    if (p.getNome().equalsIgnoreCase(texto)) {
+                        dto = p;
+                        break;
+                    }
+                }
+                if (dto == null) {
+                    mostrarMensagem("Produto não encontrado.");
+                    return;
+                }
             }
             jTextField_Codigo.setText(dto.getCodigo());
             jTextField_Nome.setText(dto.getNome());
@@ -153,6 +251,9 @@ public class TelaProdutos extends javax.swing.JFrame {
             jTextField_QtdMinAtacado.setText(dto.getQtdMinAtacado() > 0 ? String.valueOf(dto.getQtdMinAtacado()) : "");
             jTextField_EstoqueMinimo.setText(String.valueOf(dto.getEstoqueMinimo()));
             jTextField_Codigo.setEditable(false);
+            jComboBox_UnidadeMedida.setEnabled(false);
+            jTextField_PrecoEntrada.setText(formatar(dto.getPrecoCusto()));
+
         } catch (IOException e) {
             mostrarMensagem("Não foi possível ler o arquivo de produtos.");
         }
@@ -160,9 +261,39 @@ public class TelaProdutos extends javax.swing.JFrame {
 
     public void destacarAbaixoDoMinimo() {
         // mostra só os produtos sem estoque ou abaixo do mínimo (RF13)
+        if (!jCheckBox_Repor.isSelected()) {
+            atualizarTabela();
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) jTable_Produtos.getModel();
+        modelo.setRowCount(0);
+        try {
+            // listarAbaixoDoMinimo já ignora os produtos inativos (RN05)
+            List<ProdutoDTO> aRepor = controller.listarAbaixoDoMinimo();
+            for (ProdutoDTO p : aRepor) {
+                modelo.addRow(new Object[]{
+                    p.getCodigo(),
+                    p.getNome(),
+                    p.getCategoria(),
+                    p.getUnidadeMedida(),
+                    formatar(p.getPreco()),
+                    p.getQuantidade(),
+                    p.getEstoqueMinimo(),
+                    p.getSituacaoEstoque()
+                });
+            }
+            jLabel_Resumo.setText(aRepor.size() + " produtos a repor");
+        } catch (IOException e) {
+            mostrarMensagem("Não foi possível ler o arquivo de produtos.");
+        }
     }
 
     public void atualizarTabela() {
+        // com o filtro "Só produtos a repor" marcado, a tabela continua filtrada depois de salvar, editar ou dar entrada
+        if (jCheckBox_Repor.isSelected()) {
+            destacarAbaixoDoMinimo();
+            return;
+        }
         DefaultTableModel modelo = (DefaultTableModel) jTable_Produtos.getModel();
         modelo.setRowCount(0);
         try {
@@ -180,13 +311,17 @@ public class TelaProdutos extends javax.swing.JFrame {
                     formatar(p.getPreco()),
                     p.getQuantidade(),
                     p.getEstoqueMinimo(),
-                    p.getSituacaoEstoque()
+                    p.isAtivo() ? p.getSituacaoEstoque() : "Inativo" // RN05: inativo fica fora do destaque
                 });
                 if (p.isAtivo() && p.getQuantidade() <= p.getEstoqueMinimo()) {
                     aRepor++;
                 }
             }
-            jLabel_Resumo.setText(modelo.getRowCount() + " produtos · " + aRepor + " a repor");
+            if (produtos.isEmpty()) {
+                jLabel_Resumo.setText("Nenhum produto cadastrado");
+            } else {
+                jLabel_Resumo.setText(modelo.getRowCount() + " produtos · " + aRepor + " a repor");
+            }
         } catch (IOException e) {
             mostrarMensagem("Não foi possível ler o arquivo de produtos.");
         }
@@ -208,6 +343,7 @@ public class TelaProdutos extends javax.swing.JFrame {
     public void limparCampos() {
         jTextField_Codigo.setText("");
         jTextField_Codigo.setEditable(true);
+        jComboBox_UnidadeMedida.setEnabled(true);
         jTextField_Nome.setText("");
         jTextField_Descricao.setText("");
         jTextField_Categoria.setText("");
@@ -228,7 +364,7 @@ public class TelaProdutos extends javax.swing.JFrame {
     }
 
     private boolean confirmarPrejuizo(ProdutoDTO dto) {
-        if (dto.getPreco() >= dto.getPrecoCusto()) {
+        if (dto.getPreco() <= 0 || dto.getPreco() >= dto.getPrecoCusto()) {
             return true;
         }
         int resposta = JOptionPane.showConfirmDialog(this,
@@ -411,6 +547,11 @@ public class TelaProdutos extends javax.swing.JFrame {
             }
         });
         jTable_Produtos.getTableHeader().setReorderingAllowed(false);
+        jTable_Produtos.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jTable_ProdutosMouseClicked(evt);
+            }
+        });
         jScrollPane_Produtos.setViewportView(jTable_Produtos);
 
         jLabel_Resumo.setForeground(new java.awt.Color(31, 78, 121));
@@ -429,84 +570,81 @@ public class TelaProdutos extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel_Titulo)
+                    .addComponent(jLabel_Empresa)
+                    .addComponent(jLabel_SecaoCadastro)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel_Titulo)
-                            .addComponent(jLabel_Empresa)
-                            .addComponent(jLabel_SecaoCadastro)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel_Codigo, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_Codigo, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_Nome, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_Nome, javax.swing.GroupLayout.PREFERRED_SIZE, 280, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_Categoria, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_Categoria, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel_Descricao, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_Descricao, javax.swing.GroupLayout.PREFERRED_SIZE, 466, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_UnidadeMedida, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jComboBox_UnidadeMedida, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel_PrecoCusto, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_PrecoCusto, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_Preco, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_Preco, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_EstoqueMinimo, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_EstoqueMinimo, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel_PrecoAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_PrecoAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_QtdMinAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_QtdMinAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_AtacadoInfo))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jButton_Salvar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton_Editar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton_Excluir, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton_Limpar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jLabel_SecaoEntrada)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel_QtdEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_QtdEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabel_PrecoEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_PrecoEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton_Entrada, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel_Busca, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jTextField_Busca, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButton_Buscar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jCheckBox_Inativos)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jCheckBox_Repor))
-                            .addComponent(jScrollPane_Produtos, javax.swing.GroupLayout.DEFAULT_SIZE, 880, Short.MAX_VALUE))
-                        .addGap(0, 0, Short.MAX_VALUE))
+                        .addComponent(jLabel_Codigo, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Codigo, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_Nome, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Nome, javax.swing.GroupLayout.PREFERRED_SIZE, 280, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_Categoria, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Categoria, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel_Descricao, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Descricao, javax.swing.GroupLayout.PREFERRED_SIZE, 466, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_UnidadeMedida, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jComboBox_UnidadeMedida, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel_PrecoCusto, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_PrecoCusto, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_Preco, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Preco, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_EstoqueMinimo, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_EstoqueMinimo, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel_PrecoAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_PrecoAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_QtdMinAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_QtdMinAtacado, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_AtacadoInfo))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jButton_Salvar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton_Editar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton_Excluir, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton_Limpar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel_SecaoEntrada)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel_QtdEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_QtdEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel_PrecoEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_PrecoEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton_Entrada, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel_Busca, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jTextField_Busca, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButton_Buscar, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jCheckBox_Inativos)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jCheckBox_Repor))
+                    .addComponent(jScrollPane_Produtos, javax.swing.GroupLayout.DEFAULT_SIZE, 880, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel_Resumo)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -631,6 +769,15 @@ public class TelaProdutos extends javax.swing.JFrame {
     private void jButton_VoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_VoltarActionPerformed
         voltar();
     }//GEN-LAST:event_jButton_VoltarActionPerformed
+
+    private void jTable_ProdutosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable_ProdutosMouseClicked
+        int linha = jTable_Produtos.getSelectedRow();
+        if (linha == -1) {
+            return;
+        }
+        jTextField_Busca.setText(jTable_Produtos.getValueAt(linha, 0).toString());
+        buscarProduto();
+    }//GEN-LAST:event_jTable_ProdutosMouseClicked
 
     /**
      * @param args the command line arguments
