@@ -11,6 +11,7 @@ import java.util.Map;
 
 import model.ItemMovimentacao;
 import model.Periodo;
+import model.Produto;
 import model.Venda;
 import persistence.VendaDAO;
 import util.Sessao;
@@ -125,6 +126,74 @@ public class MetricasController {
         return totais;
     }
 
+    public Map<String, Double> faturamentoPorPeriodo(Periodo periodo, LocalDate inicio, LocalDate fim) throws IOException {
+        Map<String, Double> faturamentos = new HashMap<>();
+        for (Venda venda : vendasEntre(inicio, fim)) {
+            String rotulo = rotuloPeriodo(periodo, venda.getData());
+            faturamentos.put(rotulo, faturamentos.getOrDefault(rotulo, 0.0) + venda.calcularTotal());
+        }
+        return faturamentos;
+    }
+
+    public double calcularParticipacao(Produto produto, LocalDate inicio, LocalDate fim) throws IOException {
+        double total = 0;
+        double doProduto = 0;
+        for (Venda venda : vendasEntre(inicio, fim)) {
+            for (ItemMovimentacao item : venda.getItens()) {
+                total += item.getQuantidade();
+                if (item.getProduto().getCodigo().equals(produto.getCodigo())) {
+                    doProduto += item.getQuantidade();
+                }
+            }
+        }
+        if (total == 0) {
+            return 0;
+        }
+        return doProduto / total * 100;
+    }
+
+    public List<Produto> getProdutoMaisVendido(LocalDate inicio, LocalDate fim) throws IOException {
+        Map<String, Double> unidades = new HashMap<>();
+        Map<String, Produto> produtos = new HashMap<>();
+        for (Venda venda : vendasEntre(inicio, fim)) {
+            for (ItemMovimentacao item : venda.getItens()) {
+                String codigo = item.getProduto().getCodigo();
+                unidades.put(codigo, unidades.getOrDefault(codigo, 0.0) + item.getQuantidade());
+                produtos.put(codigo, item.getProduto());
+            }
+        }
+        double maior = 0;
+        for (double total : unidades.values()) {
+            if (total > maior) {
+                maior = total;
+            }
+        }
+        List<Produto> maisVendidos = new ArrayList<>();
+        for (String codigo : unidades.keySet()) {
+            if (unidades.get(codigo) == maior) {
+                maisVendidos.add(produtos.get(codigo));
+            }
+        }
+        return maisVendidos;
+    }
+
+    public List<String> getPeriodoMaiorVenda(Periodo periodo, LocalDate inicio, LocalDate fim) throws IOException {
+        Map<String, Double> totais = agruparPorPeriodo(periodo, inicio, fim);
+        double maior = 0;
+        for (double total : totais.values()) {
+            if (total > maior) {
+                maior = total;
+            }
+        }
+        List<String> periodos = new ArrayList<>();
+        for (String rotulo : totais.keySet()) {
+            if (totais.get(rotulo) == maior) {
+                periodos.add(rotulo);
+            }
+        }
+        return periodos;
+    }
+
     public String rotuloPeriodo(Periodo periodo, LocalDate data) {
         if (periodo == Periodo.SEMANA) {
             int semana = data.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
@@ -168,7 +237,7 @@ public class MetricasController {
         List<Venda> resultado = new ArrayList<>();
         for (Venda venda : vendaDAO.listar()) {
             boolean daEmpresa = cnpjLogado == null || venda.getEmpresa().getCnpj().equals(cnpjLogado);
-            if (daEmpresa && !venda.getData().isBefore(inicio) && !venda.getData().isAfter(fim)) {
+            if (daEmpresa && (inicio == null || !venda.getData().isBefore(inicio)) && (fim == null || !venda.getData().isAfter(fim))) {
                 resultado.add(venda);
             }
         }
