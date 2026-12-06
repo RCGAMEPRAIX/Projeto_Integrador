@@ -1,4 +1,4 @@
 1;11.222.333/0001-81;Empresa Teste LTDA;(62) 99999-9999;teste@empresa.com.br;true
 2;45.723.174/0001-10;Nova Era Tecnologia LTDA;(62) 98888-7777;contato@novaera.com.br;true
 3;45.782.193/0001-18;Alvorada Distribuidora LTDA;(62) 3333-4567;contato@alvoradadistribuidora.com.br;true
-4;12345678000195;Padaria;62985958288;padaria@gmail;true
+4;12345678000195;Padaria;62985958288;padaria@gmail;false

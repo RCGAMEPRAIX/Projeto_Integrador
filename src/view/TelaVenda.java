@@ -34,6 +34,7 @@ public class TelaVenda extends javax.swing.JFrame {
      */
     public TelaVenda() {
         initComponents();
+        setLocationRelativeTo(null);
         jLabel_Empresa.setText("Empresa: " + Sessao.getCnpjEmpresa());
         ProdutoController produtoController = new ProdutoController();
         ControllerEmpresa empresaController = new ControllerEmpresa();
@@ -301,6 +302,7 @@ public class TelaVenda extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        this.setResizable(false);
 
         jPanel1 = new javax.swing.JPanel();
         jLabel_Empresa = new javax.swing.JLabel();

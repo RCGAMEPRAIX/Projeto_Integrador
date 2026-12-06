@@ -30,6 +30,7 @@ public class TelaMetricas extends javax.swing.JFrame {
      */
     public TelaMetricas() {
         initComponents();
+        setLocationRelativeTo(null);
     }
     
     public void voltar (){
@@ -209,6 +210,7 @@ public class TelaMetricas extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        this.setResizable(false);
 
         jPanel1 = new javax.swing.JPanel();
         jLabel_Titulo = new javax.swing.JLabel();

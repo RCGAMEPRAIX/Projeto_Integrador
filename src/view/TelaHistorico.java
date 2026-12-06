@@ -35,6 +35,7 @@ public class TelaHistorico extends javax.swing.JFrame {
      */
     public TelaHistorico() {
         initComponents();
+        setLocationRelativeTo(null);
         ProdutoController produtoController = new ProdutoController();
         try {
             for (ProdutoDTO p : produtoController.listar()) {
@@ -175,6 +176,7 @@ public class TelaHistorico extends javax.swing.JFrame {
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        this.setResizable(false);
 
         jPanel1 = new javax.swing.JPanel();
         jLabel_Titulo = new javax.swing.JLabel();
